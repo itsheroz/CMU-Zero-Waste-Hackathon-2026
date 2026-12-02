@@ -175,6 +175,7 @@ i2t:['เวียดนาม · "ไม่ใช้หลอด" ต่ำ (22
 i3t:['จีน · "ถุง" ค่อนข้างต่ำ (70%)','China · “bag” is fairly low (70%)','中国 · “袋子”偏低（70%）'],i3d:['เหตุผลหลัก "ไม่รู้ว่ามีตะกร้าให้ยืม" → เพิ่มคำอธิบายภาษาจีนในการ์ดภารกิจ','Main reason “didn’t know baskets can be borrowed” → add Chinese explanations on the mission card','主要原因“不知道可以借篮子”→ 在任务卡上增加中文说明'],
 slotName:['ชื่อจุดแวะ','Stop name','站点名称'],slotNamePh:['เช่น วัดเจดีย์หลวง','e.g. Wat Chedi Luang','例如：契迪龙寺'],slotMissions:['ภารกิจที่จุดนี้ (แตะเพื่อเลือก)','Missions at this stop (tap to choose)','此站任务（点击选择）'],
 chRename:['เปลี่ยนชื่อ','Renamed','已改名'],chMission:['ภารกิจเปลี่ยน','Missions changed','任务已变'],chAdd:['เพิ่มใหม่','Added','新增'],
+nickReq:['กรุณาใส่ชื่อเล่นก่อนเข้าร่วม','Please enter a nickname to join','请先填写昵称再加入'],
 qrBig:['แตะ QR เพื่อขยาย','tap QR to enlarge','点击二维码放大'],shareLink:['แชร์ลิงก์ห้อง','Share room link','分享房间链接'],linkCopied:['คัดลอกลิงก์แล้ว','Link copied','链接已复制'],
 scanCam:['📷 สแกนด้วยกล้อง','📷 Scan with camera','📷 相机扫描'],stopCam:['หยุดกล้อง','Stop camera','关闭相机'],simLocal:['ใช้คูปองในเครื่องนี้','Use coupon on this phone','用本机优惠券'],
 scanOrCam:['กด "สแกนด้วยกล้อง" หรือใช้แอปกล้องมือถือสแกน QR คูปองของลูกค้า','Tap “Scan with camera”, or scan the customer’s coupon QR with the phone camera app','点击“相机扫描”，或用手机相机扫描顾客的优惠券二维码'],
