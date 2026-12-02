@@ -20,13 +20,16 @@
 index.html          โครงหน้า + โหลดไฟล์ด้านล่าง
 assets/style.css    หน้าตาทั้งหมด (สี, ปุ่ม, animation fade/press)
 assets/i18n.js      ข้อความ 3 ภาษา: T.key = [ไทย, English, 中文]
+assets/icons.js     ไอคอนจาก Figma (SVG) — ใช้ ic('ชื่อ')
+assets/img/         โลโก้ 0Waste, รูปตัวอย่างภารกิจ, รูปขยะ (จาก Figma)
+assets/dash.js      แดชบอร์ดบริษัท 7 หน้า (DB1–DB7)
 assets/app.js       ทุกจอ (SC.G1 … SC.D3), state, การกดปุ่ม (ACT)
-assets/icon.svg     ไอคอน
 assets/vendor/      qrcode-generator (MIT) สร้าง QR · jsQR (Apache-2.0) อ่าน QR จากกล้อง
 ```
 
 - เปิดในเครื่อง: `npx serve .` หรือ `python -m http.server` แล้วเข้า http://localhost:8000 (ดับเบิลคลิก index.html ก็ได้)
 - แก้ข้อความ: เพิ่ม/แก้ key ใน `assets/i18n.js` ให้ครบ 3 ภาษา
+- แดชบอร์ดบริษัท: เปิดลิงก์ `?dash` (เช่น https://icat-0waste.vercel.app/?dash)
 - เมนู ☰ มุมขวาบน: สลับบทบาท ไกด์ / นักท่องเที่ยว / ร้านค้า / บริษัท, กระโดดไปจอใดก็ได้, "เริ่มใหม่ทั้งหมด"
 - ภาษาเลือกอัตโนมัติตามภาษาของเครื่อง และจำไว้; ความคืบหน้าเก็บในเครื่อง (localStorage) รีเฟรชแล้วไม่หาย
 
