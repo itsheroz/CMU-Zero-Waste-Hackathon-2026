@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2E7D4F">
+<title>Chiang Mai Eco Journey · Mobile Web App v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#212624;--muted:#6B726E;--faint:#868C88;--green:#2E7D4F;--gd:#245F3C;--gsoft:#E0F2E6;--orange:#F28C29;--oink:#B85C0D;--osoft:#FFF0DB;--gray:#F5F7F5;--gray2:#ECEFED;--ph:#D9DEDB;--line:#E6EAE7;--blue:#E3ECFF;--bink:#2F55C8;--red:#D93636;--rsoft:#FDE4E4;--font:'IBM Plex Sans Thai','Noto Sans Thai','Noto Sans SC',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#E9EEEA;color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button,input,select{font:inherit;color:inherit}
+p{margin:0}
+.device{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px}
+.phone{position:relative;width:390px;height:min(844px,calc(100dvh - 48px));min-height:600px;background:#fff;border:1px solid #DCE2DE;border-radius:28px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 34px rgba(33,38,36,.12)}
+@media (max-width:520px){.device{padding:0;display:block}.phone{width:100vw;height:100vh;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none}.util .time{display:none}.util{padding-left:16px!important;height:calc(40px + env(safe-area-inset-top))!important}}
+.util{flex:none;height:44px;padding:8px 16px 0 24px;display:flex;align-items:center;justify-content:space-between;gap:8px;transition:background .25s,color .25s;z-index:5}
+.util .time{font-weight:600;font-size:13px}
+.util .ctl{display:flex;gap:8px;align-items:center;margin-left:auto}
+.lang{display:flex;background:var(--gray2);border-radius:999px;padding:2px}
+.lang button{border:0;background:none;height:28px;min-width:38px;padding:0 9px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;transition:background .2s,color .2s,transform .12s}
+.lang button[aria-pressed=true]{background:var(--gsoft);color:var(--green)}
+.lang button:active{transform:scale(.92)}
+.demo{border:0;background:var(--gray2);height:32px;width:32px;border-radius:999px;font-size:15px;line-height:1;cursor:pointer;position:relative;display:grid;place-items:center;transition:transform .12s,background .2s}
+.demo:active{transform:scale(.9)}
+.demo .dot{position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--orange);border:2px solid #fff}
+.phone.dark .util{background:#141716;color:#fff}.phone.dark .lang,.phone.dark .demo{background:#2A2F2C}.phone.dark .lang button{color:#B8BFBB}.phone.dark .lang button[aria-pressed=true]{background:#2E4A39;color:#9FE2B6}.phone.dark .demo{color:#fff}.phone.dark .demo .dot{border-color:#141716}
+#scrwrap{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;overflow:hidden}
+#scr{flex:1;min-height:0;display:flex;flex-direction:column}
+.body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 24px 16px;-webkit-overflow-scrolling:touch}
+.foot{flex:none;padding:8px 24px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;background:#fff}
+.nav{flex:none;display:grid;border-top:1px solid var(--line);margin:0 24px;padding:6px 0 calc(10px + env(safe-area-inset-bottom))}
+.nav.n3{grid-template-columns:repeat(3,1fr)}.nav.n4{grid-template-columns:repeat(4,1fr)}
+.nav button{min-height:44px;border:0;background:none;font-size:13px;color:var(--faint);cursor:pointer;position:relative;border-radius:10px}
+.nav button[aria-current=page]{color:var(--green);font-weight:700}
+.nav .bd{position:absolute;top:6px;margin-left:4px;background:var(--orange);color:#fff;border-radius:999px;font-size:10.5px;min-width:17px;height:17px;line-height:17px;padding:0 4px}
+/* press / hover / hold */
+[data-a],label.tap{cursor:pointer;position:relative;overflow:hidden;transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .16s,filter .16s,box-shadow .16s,border-color .16s,opacity .2s;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+@media (hover:hover){[data-a]:hover{filter:brightness(.97)}.btn:hover{background:var(--gd)}.btn.out:hover{background:var(--gsoft)}.card[data-a]:hover,.mrow:hover,.opt:hover{box-shadow:0 2px 10px rgba(33,38,36,.10)}.nav button:hover{background:var(--gray)}}
+[data-a]:active,[data-a].pr,label.tap:active{transform:scale(.965);filter:brightness(.93)}
+.btn:active,.btn.pr{background:#1B4B2F!important;box-shadow:inset 0 3px 8px rgba(0,0,0,.28)}
+.btn.out:active,.btn.out.pr{background:var(--gsoft)!important;box-shadow:inset 0 2px 6px rgba(46,125,79,.25)}
+.nav button:active,.nav button.pr{background:var(--gsoft);transform:scale(.94)}
+.ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.13;pointer-events:none;transform:scale(.2);transition:transform .75s cubic-bezier(.2,.7,.2,1),opacity .35s}
+.btn:not(.out) .ripple{background:#fff;opacity:.2}
+.ripple.go{transform:scale(1)}.ripple.end{opacity:0}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* type */
+h1{font-size:22px;font-weight:700;margin:4px 0;line-height:1.3}
+.hrow{display:flex;align-items:center;gap:8px;margin:4px 0 12px;min-height:40px}
+.hrow h2{margin:0;font-size:18px;font-weight:700;flex:1;line-height:1.3}
+.bk{border:0;background:none;color:var(--green);font-size:30px;line-height:1;width:36px;height:40px;margin-left:-8px;border-radius:10px;display:grid;place-items:center;padding:0 0 4px}
+.sub{font-size:13px;color:var(--faint);margin:0 0 12px}
+.lbl{font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 8px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 8px}.sec b{font-size:16px;font-weight:700}.sec span{font-size:13px;font-weight:600}
+.g{color:var(--green)}.o{color:var(--oink)}.mu{color:var(--muted)}.fa{color:var(--faint)}.b{font-weight:700}
+.fnote{font-size:12.5px;color:var(--faint);text-align:center}
+.link{color:var(--green);font-weight:600;font-size:13px;background:none;border:0;padding:6px 0;text-align:left}
+/* controls */
+.btn{width:100%;min-height:52px;border-radius:14px;border:2px solid var(--green);background:var(--green);color:#fff;font-weight:700;font-size:16px;padding:0 16px}
+.btn.out{background:#fff;color:var(--green)}
+.btn.sm{width:auto;min-height:40px;font-size:13.5px;border-radius:12px;padding:0 16px}
+.btn[disabled],.btn.dis{opacity:.4;pointer-events:none}
+.in{width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:14px;padding:0 16px;font-size:15px;background:#fff;outline:none;transition:border-color .2s,box-shadow .2s}
+.in:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(46,125,79,.14)}
+.fld{position:relative}.fld .in{display:flex;align-items:center}
+.fld input[type=date]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 12px;border-radius:999px;background:var(--gsoft);color:var(--green);white-space:nowrap}
+.pill.o{background:var(--osoft);color:var(--oink)}.pill.gr{background:var(--gray2);color:var(--muted)}.pill.r{background:var(--rsoft);color:var(--red)}.pill.b{background:var(--blue);color:var(--bink)}
+.step{display:flex;gap:8px;margin:0 0 12px}.step span{font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:999px;background:var(--gray2);color:var(--muted)}.step span.on{background:var(--green);color:#fff}
+.card{border-radius:16px;padding:14px 16px;background:var(--gray);margin-bottom:12px}
+.card.gs{background:var(--gsoft)}.card.os{background:var(--osoft)}.card.bs{background:var(--blue);color:var(--bink)}.card.ol{background:#fff;border:2px solid var(--green)}.card.wl{background:#fff;border:1.5px solid var(--line)}
+.card .t{font-weight:700}.card .m{font-size:12.5px;color:var(--muted)}
+.crow{display:flex;align-items:center;gap:12px}.grow{flex:1;min-width:0}
+.bar{height:8px;border-radius:4px;background:var(--ph);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:var(--green);border-radius:4px;transition:width .9s cubic-bezier(.2,.7,.2,1)}.bar.o i{background:var(--orange)}
+.cb{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--ph);background:#fff;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:700;line-height:1;transition:background .18s,border-color .18s,transform .18s}
+.cb.on{background:var(--green);border-color:var(--green)}
+.cb.on.sq{transform:scale(1.04)}
+.mrow{display:flex;align-items:center;gap:12px;min-height:44px;padding:5px 0}
+.mrow .nm{flex:1;font-size:14.5px}.mrow .pt{font-weight:700;font-size:13.5px;color:var(--oink)}
+.ico{flex:none;min-width:44px;height:44px;padding:0 6px;border-radius:12px;display:grid;place-items:center;font-size:12px;font-weight:700;text-align:center;line-height:1.1}
+.i-water{background:#E3EDFF;color:#2F5BC0}.i-food{background:#FFE9CC;color:#B85C0D}.i-bag{background:#EEE4FF;color:#6A3FC0}.i-straw{background:#FFE2EC;color:#C03A6A}.i-ret{background:#DFF3E6;color:#2E7D4F}.i-sort{background:#DDF4F3;color:#1E7E7A}.i-equip{background:var(--gray2);color:var(--muted)}
+.mission{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--gray);border:2px solid transparent;margin-bottom:10px;width:100%;text-align:left}
+.mission.on{background:#fff;border-color:var(--green)}
+.mission .ti{font-weight:600;font-size:14.5px;line-height:1.35}.mission .de{font-size:12px;color:var(--muted)}
+.opt{display:block;width:100%;text-align:left;border:2px solid transparent;background:var(--gray);border-radius:14px;padding:12px 16px;margin-bottom:10px}
+.opt.on{background:var(--gsoft);border-color:var(--green)}.opt .t{font-weight:700;font-size:14.5px}.opt .m{font-size:12.5px;color:var(--muted)}
+.photo{display:grid;place-items:center;text-align:center;min-height:150px;border:2px dashed var(--ph);border-radius:16px;background:var(--gray);font-size:13px;color:var(--muted);margin:12px 0 8px;overflow:hidden;position:relative}
+.photo img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.photo.has{border-style:solid;border-color:var(--green)}
+.photo .ok{position:absolute;right:10px;top:10px;background:var(--green);color:#fff;border-radius:999px;font-size:12px;padding:2px 10px;font-weight:600}
+.bigp{font-size:52px;font-weight:700;color:var(--orange);text-align:center;line-height:1.2}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.stat3 .card{margin:0;padding:12px}.stat3 .n{font-size:20px;font-weight:700;line-height:1.3}.stat3 .l{font-size:11.5px;color:var(--muted)}
+.tl{display:flex;flex-direction:column}.tl .r{display:flex;gap:12px;align-items:center;min-height:36px;font-size:14px;color:var(--ink)}
+.tl .r .d{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--ph);display:grid;place-items:center;font-size:11px;font-weight:700}
+.tl .r.dn{color:var(--faint)}.tl .r.dn .d{border:0;color:var(--ph);font-size:14px}
+.tl .r.nw{font-weight:700}.tl .r.nw .d{background:var(--green);border-color:var(--green)}
+.tl .r.cx{color:var(--faint);text-decoration:line-through}.tl .r.cx .d{border:0;color:var(--orange);text-decoration:none}
+.tl .tm{font-weight:600;color:var(--muted);width:44px}
+.srow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--gray);margin-bottom:10px;transition:transform .2s,background .2s,box-shadow .2s;position:relative}
+.srow .tm{font-weight:700;color:var(--green);font-size:15px;min-width:46px}.srow .nm{font-weight:700;font-size:14.5px;line-height:1.3}.srow .mt{font-size:12px;color:var(--muted)}
+.srow.w{background:#fff;border:1.5px solid var(--line)}.srow.ed{background:var(--osoft);border:2px solid var(--orange)}.srow.ed .tm{color:var(--oink)}
+.srow.cx{background:var(--gray2);opacity:.85}.srow.cx .nm,.srow.cx .tm{text-decoration:line-through;color:var(--faint)}.srow.cx .mt{color:var(--oink)}
+.srow.dragging{z-index:3;box-shadow:0 10px 24px rgba(33,38,36,.2);background:#fff;transition:box-shadow .2s}
+.hd{flex:none;color:#C5CAC7;font-size:18px;padding:0 4px;cursor:grab;touch-action:none;user-select:none;letter-spacing:-3px}
+.kebab{flex:none;width:36px;height:36px;border:0;background:none;border-radius:10px;color:var(--faint);font-size:20px;line-height:1}
+.add{display:block;width:100%;min-height:50px;border:2px dashed var(--green);background:#fff;color:var(--green);font-weight:700;border-radius:14px;margin-bottom:12px;font-size:14px}
+.qr{display:block;margin:6px auto 10px;width:190px;height:190px;border-radius:16px;background:var(--gray2);padding:10px}
+.qr svg{display:block;width:100%;height:100%}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:0;background:var(--gray2);color:var(--muted);height:34px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600}.chip.on{background:var(--gsoft);color:var(--green)}
+.ppl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 8px;font-size:12.5px;color:var(--muted);margin-top:10px}
+.eq{display:flex;gap:12px;margin-bottom:12px}.eq .card{flex:1;min-width:0;margin:0;padding:12px 14px}.eq-b{flex-wrap:wrap}.eq .btns{display:flex;gap:8px;margin-top:6px}
+.sm2{border:0;border-radius:999px;height:30px;padding:0 10px;white-space:nowrap;font-size:12.5px;font-weight:600;background:var(--gsoft);color:var(--green)}.sm2.n{background:none;color:var(--muted)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{border:2px solid transparent;border-radius:12px;background:var(--ph);aspect-ratio:1/1;position:relative;display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:12px;width:100%;padding:0}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile .pl{position:relative;z-index:1;background:var(--green);color:#fff;border-radius:999px;font-size:11.5px;font-weight:600;padding:1px 10px;margin-top:4px}
+.tile.rj{border-color:var(--red);background:var(--rsoft)}.tile.rj .pl{background:var(--red)}
+.cap{font-size:11.5px;color:var(--muted);margin:4px 0 8px;line-height:1.3}
+.pod{display:flex;align-items:flex-end;gap:10px;margin:8px 0 14px;height:210px}
+.pod .c{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center}
+.pod .av{width:44px;height:44px;border-radius:50%;background:var(--gray2);display:grid;place-items:center;font-weight:600;color:var(--muted);font-size:13px;margin-bottom:4px}
+.pod .blk{width:100%;border-radius:12px 12px 0 0;display:grid;place-items:center;font-size:24px;font-weight:700;transform-origin:bottom;animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.me{display:flex;align-items:center;gap:12px;background:var(--gsoft);border:2px solid var(--green);border-radius:14px;padding:12px 16px;margin-bottom:8px}
+.tg{width:50px;height:30px;border-radius:999px;background:var(--ph);position:relative;transition:background .22s;flex:none;padding:0;border:0}.tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .22s cubic-bezier(.2,.8,.2,1);box-shadow:0 1px 3px rgba(0,0,0,.25)}.tg.on{background:var(--green)}.tg.on::after{transform:translateX(20px)}
+.rw{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--gray);margin-bottom:10px}.rw .sq{flex:none;width:40px;height:40px;border-radius:10px;background:var(--ph);display:grid;place-items:center;font-size:11px;color:var(--muted)}
+.qrbox{flex:none;width:76px;height:76px;border-radius:10px;background:var(--ph);padding:4px}.qrbox svg{width:100%;height:100%}
+.stamp{width:150px;height:150px;border-radius:50%;margin:10px auto 6px;background:var(--gsoft);display:grid;place-items:center;text-align:center;font-size:12.5px;color:var(--muted);animation:stamp .7s cubic-bezier(.2,1.4,.4,1) both;border:3px dashed #8FCBA4;padding:12px}
+@keyframes stamp{from{transform:scale(2.2) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+.scan{position:relative;background:#171A18;border-radius:20px;height:210px;display:grid;place-items:center;overflow:hidden;margin-bottom:14px}
+.scan .fr{width:136px;height:136px;border:3px dashed #fff;border-radius:18px}
+.scan .ln{position:absolute;left:34%;right:34%;height:2px;background:#6BE09A;box-shadow:0 0 12px #6BE09A;animation:sc 2.2s ease-in-out infinite}
+@keyframes sc{0%,100%{top:28%}50%{top:70%}}
+/* sheet / toast */
+.sheetwrap{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:flex-end}
+.sbg{position:absolute;inset:0;background:rgba(33,38,36,.5);animation:fi .22s both}
+.sheet{position:relative;background:#fff;border-radius:24px 24px 0 0;padding:10px 24px calc(20px + env(safe-area-inset-bottom));animation:su .3s cubic-bezier(.2,.8,.2,1) both;max-height:86%;overflow-y:auto}
+.sheet::before{content:"";display:block;width:44px;height:4px;border-radius:2px;background:var(--ph);margin:0 auto 14px}
+.sheetwrap.out .sbg{animation:fo .2s both}.sheetwrap.out .sheet{animation:sd .2s both}
+@keyframes fi{from{opacity:0}to{opacity:1}}@keyframes fo{from{opacity:1}to{opacity:0}}@keyframes su{from{transform:translateY(100%)}to{transform:none}}@keyframes sd{from{transform:none}to{transform:translateY(100%)}}
+.toast{position:absolute;left:16px;right:16px;bottom:92px;z-index:40;background:#212624;color:#fff;border-radius:14px;padding:11px 14px;display:flex;align-items:center;gap:10px;font-size:13.5px;animation:tin .28s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast.out{animation:tout .25s both}.toast span{flex:1}.toast button{border:0;background:rgba(255,255,255,.16);color:#9FE2B6;font-weight:700;height:34px;border-radius:10px;padding:0 12px;font-size:13px;white-space:nowrap}
+@keyframes tin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes tout{to{opacity:0;transform:translateY(10px)}}
+.flash{position:absolute;inset:0;background:#fff;z-index:25;animation:fl .45s both;pointer-events:none}@keyframes fl{0%{opacity:0}30%{opacity:.95}100%{opacity:0}}
+/* AI camera */
+.cam{position:relative;background:#363B38;border-radius:20px;height:440px;margin:0 0 10px;overflow:hidden}
+.det{position:absolute;border:3px solid;border-radius:10px;opacity:0;animation:det .5s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes det{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:none}}
+.det b{position:absolute;left:-3px;bottom:100%;margin-bottom:2px;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 8px;white-space:nowrap}
+.det.y{border-color:#F5C518}.det.y b{background:#F5C518;color:#3B2F00}.det.gn{border-color:#4CC47A}.det.gn b{background:#4CC47A;color:#0C3B1E}.det.bl{border-color:#3E78F2}.det.bl b{background:#3E78F2;color:#fff}
+.camtop{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(15,17,16,.85);color:#fff;border-radius:999px;font-size:12.5px;font-weight:600;padding:4px 14px;white-space:nowrap;z-index:2}
+.shut{width:70px;height:70px;border-radius:50%;border:5px solid #fff;background:transparent;padding:0;position:relative;margin:8px auto 4px;display:block}.shut::after{content:"";position:absolute;inset:5px;border-radius:50%;background:#fff;transition:transform .12s}.shut:active::after{transform:scale(.82)}
+.dk{background:#141716;color:#fff}.dk .body{padding-top:0}.dk .foot{background:#141716}
+/* dashboard (mobile) */
+.dtabs{display:flex;gap:6px;overflow-x:auto;margin:0 -24px 12px;padding:0 24px 2px;scrollbar-width:none}.dtabs::-webkit-scrollbar{display:none}
+.dtabs button{flex:none;border:0;height:38px;padding:0 16px;border-radius:999px;background:var(--gray2);color:var(--muted);font-weight:600;font-size:13px}.dtabs button[aria-pressed=true]{background:var(--green);color:#fff}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.kpis .card{margin:0;padding:12px 14px}.kpis .n{font-size:28px;font-weight:700;line-height:1.2;color:var(--green)}.kpis .l{font-size:12px;color:var(--muted);line-height:1.3}.kpis .s{font-size:11.5px;color:var(--faint);margin-top:2px}
+.dbox{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}.dbox h3{margin:0 0 8px;font-size:14px;font-weight:700;line-height:1.35}
+.hb{display:grid;grid-template-columns:96px 1fr 38px;gap:8px;align-items:center;min-height:32px;font-size:12.5px}.hb .bar{margin:0;height:10px}.hb em{font-style:normal;text-align:right;font-weight:700}
+.hb.lo i{background:var(--orange)}
+.hmap{width:100%;border-collapse:separate;border-spacing:2px;font-size:11.5px}.hmap th{font-weight:600;color:var(--muted);padding:4px 0;text-align:center;font-size:11px;white-space:nowrap}.hmap th:first-child{width:58px}.hmap td{text-align:center;padding:7px 0;border-radius:6px;font-weight:600}.hmap td.nat{text-align:left;background:none;font-weight:700;padding-left:0;white-space:nowrap}.hmap td.n{background:none;color:var(--muted);font-weight:500}
+.scrollx{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.ins{border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:13px;line-height:1.5}.ins b{display:block;margin-bottom:2px}
+.mono{font-variant-numeric:tabular-nums}
+.logo{width:68px;height:68px;border-radius:18px;background:var(--ph);display:grid;place-items:center;font-size:11px;color:var(--muted);margin:0 auto 14px}
+.logo.sm{width:40px;height:40px;border-radius:10px;margin:0;font-size:9px}
+.cen{text-align:center}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const T={
+// ---- common
+plat:['[ชื่อแพลตฟอร์ม]','[Platform name]','[平台名称]'],
+logo:['[โลโก้]','[Logo]','[标志]'],
+tripName:['เมืองเก่า–ท่าแพ','Old City–Tha Phae','古城–塔佩门'],
+guideName:['ไกด์ต้น','Guide Ton','导游通'],
+demoTitle:['โหมดสาธิต','Demo mode','演示模式'],
+demoSim:['ข้อมูลและการสแกนในแอปนี้เป็นการจำลองทั้งหมด','All data, scans and AI in this app are simulated','本应用中的数据、扫描和 AI 均为模拟'],
+roleGuide:['ไกด์','Guide','导游'],roleTourist:['นักท่องเที่ยว','Tourist','游客'],roleShop:['ร้านค้า','Shop','商店'],roleCompany:['บริษัท','Company','公司'],
+jump:['ข้ามไปหน้า…','Jump to screen…','跳转到页面…'],reset:['เริ่มใหม่ทั้งหมด','Reset everything','全部重置'],closeX:['ปิด','Close','关闭'],
+laneGuide:['ไกด์ (9)','Guide (9)','导游 (9)'],laneTourist:['นักท่องเที่ยว (12)','Tourist (12)','游客 (12)'],laneShop:['ร้านค้า / บริษัท (4)','Shop / Company (4)','商店 / 公司 (4)'],laneAI:['AI สแกนขยะ (2)','AI waste scan (2)','AI 垃圾扫描 (2)'],
+back:['กลับ','Back','返回'],
+people:['คน','people','人'],
+// ---- G1
+g1sub:['สำหรับไกด์และบริษัทนำเที่ยว','For guides and tour companies','面向导游和旅行社'],
+emailShort:['อีเมล','Email','邮箱'],
+email:['อีเมล','Email','邮箱'],password:['รหัสผ่าน','Password','密码'],forgot:['ลืมรหัสผ่าน?','Forgot password?','忘记密码？'],
+login:['เข้าสู่ระบบ','Log in','登录'],g1note:['บัญชีออกโดยบริษัทนำเที่ยว','Accounts are issued by your tour company','账号由旅行社发放'],
+forgotMsg:['ติดต่อบริษัทนำเที่ยวเพื่อรีเซ็ตรหัสผ่าน','Contact your tour company to reset your password','请联系旅行社重置密码'],
+// ---- G2
+helloG:['สวัสดี, ไกด์ต้น','Hello, Guide Ton','你好，导游通'],newTrip:['+ สร้างห้องทริปใหม่','+ Create a new trip room','+ 创建新行程房间'],
+recent:['ทริปล่าสุด','Recent trips','最近行程'],seeAll:['ดูทั้งหมด','See all','查看全部'],closed:['ปิดแล้ว','Closed','已结束'],live:['กำลังเดินทาง','In progress','进行中'],openRoom:['เปิดห้องแล้ว','Room open','房间已开'],
+okPct:['สำเร็จ','Success','完成'],today:['วันนี้','Today','今天'],
+trip1:['เมืองเก่า–ท่าแพ','Old City–Tha Phae','古城–塔佩门'],trip2:['ชุมชนสันกำแพง','San Kamphaeng community','三堪彭社区'],
+navTrip:['ทริป','Trip','行程'],navReview:['ตรวจรูป','Review','审核'],navProfile:['โปรไฟล์','Profile','我的'],
+closedMsg:['ทริปที่ปิดแล้วดูได้ในรายงานบริษัท','Closed trips are in the company report','已结束行程可在公司报表查看'],
+// ---- G3/G4
+createRoom:['สร้างห้องทริป','Create trip room','创建行程房间'],s1:['1 ข้อมูล & ภารกิจ','1 Info & missions','1 信息与任务'],s2:['2 ตารางเวลา','2 Timetable','2 时间表'],
+tName:['ชื่อทริป','Trip name','行程名称'],tDate:['วันที่','Date','日期'],tPeople:['จำนวนลูกทัวร์','Group size','团员人数'],
+gMissions:['ภารกิจของลูกทัวร์','Group missions','团员任务'],picked:['เลือก','Selected','已选'],
+gWater:['ไม่ซื้อขวดน้ำพลาสติก','No plastic water bottle','不买塑料瓶装水'],gFood:['ไม่ใช้กล่องพลาสติก/โฟม','No plastic box/foam','不用塑料盒/泡沫盒'],gBag:['ไม่รับถุงพลาสติก','No plastic bag','不要塑料袋'],gStraw:['ไม่ใช้หลอด/แก้วพลาสติก','No plastic straw/cup','不用塑料吸管/杯'],gRet:['คืนอุปกรณ์ที่ยืม','Return borrowed gear','归还借用的用品'],gSort:['แยกขยะให้ถูกถัง','Sort waste correctly','正确分类垃圾'],
+gAuto:['ภารกิจของไกด์ (ใส่ให้อัตโนมัติ)','Guide missions (added automatically)','导游任务（自动添加）'],gAutoTxt:['พกชุดอุปกรณ์ · ได้อุปกรณ์คืนครบ · ตรวจรูปครบ · พากลุ่มแยกขยะ','Carry gear kit · get all gear back · review all photos · lead group sorting','携带用品包 · 收回全部用品 · 审完所有照片 · 带队分类垃圾'],
+nextTT:['ถัดไป: ตารางเวลา','Next: Timetable','下一步：时间表'],
+ttHint:['ลูกทัวร์จะเห็นตารางนี้ และภารกิจจะขึ้นตามช่วงเวลา','Tourists see this timetable, and missions appear by time slot','游客会看到此时间表，任务按时段出现'],
+mission:['ภารกิจ','Missions','任务'],
+addSlot:['+ เพิ่มช่วงเวลา','+ Add time slot','+ 添加时段'],createGetQR:['สร้างห้อง & รับ QR','Create room & get QR','创建房间并获取二维码'],goBack:['ย้อนกลับ','Go back','返回'],
+newStop:['จุดแวะใหม่','New stop','新站点'],
+// slots
+sl1:['ประตูท่าแพ','Tha Phae Gate','塔佩门'],sl1L:['จุดนัดพบ · ประตูท่าแพ','Meeting point · Tha Phae Gate','集合点 · 塔佩门'],
+sl2:['วัดเมืองเก่า','Old City temple','古城寺庙'],sl2L:['เดินชมวัดเมืองเก่า','Walk through Old City temples','漫步古城寺庙'],
+sl3:['ตลาดชุมชน','Community market','社区市场'],sl3L:['ตลาดชุมชน · มื้อกลางวัน','Community market · Lunch','社区市场 · 午餐'],
+sl4:['ร้านของฝาก','Souvenir shop','纪念品店'],sl4L:['ร้านของฝาก','Souvenir shop','纪念品店'],
+sl5:['จุดส่งกลับ','Drop-off point','送返点'],sl5L:['จุดส่งกลับ','Drop-off point','送返点'],
+slx:['จุดแวะใหม่','New stop','新站点'],slxL:['จุดแวะใหม่','New stop','新站点'],
+meet1:['จุดนัด: ประตูท่าแพ · อยู่ 30 นาที','Meet at: Tha Phae Gate · 30 min','集合：塔佩门 · 停留 30 分钟'],
+meet2:['จุดนัด: ลานวัด · อยู่ 1 ชม.','Meet at: temple courtyard · 1 hr','集合：寺庙广场 · 停留 1 小时'],
+meet3:['จุดนัด: หน้าทางเข้าตลาด · อยู่ 1 ชม.','Meet at: market entrance · 1 hr','集合：市场入口 · 停留 1 小时'],
+meet4:['จุดนัด: หน้าร้าน · อยู่ 45 นาที','Meet at: shop front · 45 min','集合：店门口 · 停留 45 分钟'],
+meet5:['จุดนัด: จุดส่งกลับ · คืนอุปกรณ์','Meet at: drop-off · return gear','集合：送返点 · 归还用品'],
+meetx:['จุดนัด: ตามที่ไกด์แจ้ง','Meet at: as the guide says','集合：以导游通知为准'],
+tip3:['เคล็ดลับ: ร้านป้าแดงมีจุดเติมน้ำฟรี และให้ยืมกล่องข้าว','Tip: Auntie Daeng’s shop has free water refills and lends lunch boxes','小贴士：丹阿姨的店有免费加水点，还可借饭盒'],
+tip1:['เคล็ดลับ: รับแก้วพับและถุงผ้าจากไกด์ได้ที่นี่','Tip: pick up your foldable cup and cloth bag from the guide here','小贴士：在这里向导游领取折叠杯和布袋'],
+tip2:['เคล็ดลับ: มีจุดเติมน้ำหน้าวัด','Tip: there is a water refill point at the temple','小贴士：寺庙门口有加水点'],
+tip4:['เคล็ดลับ: ร้านมีตะกร้าชุมชนให้ยืม','Tip: the shop lends community baskets','小贴士：店里可借社区篮子'],
+tip5:['เคล็ดลับ: คืนอุปกรณ์ให้ไกด์ก่อนลงรถ','Tip: return gear to the guide before leaving','小贴士：下车前把用品还给导游'],
+tipx:['','','' ],
+ic_equip:['รับอุปกรณ์','Get gear','领用品'],ic_water:['น้ำ','Water','水'],ic_food:['ข้าว','Meal','餐'],ic_bag:['ถุง','Bag','袋'],ic_straw:['หลอด','Straw','吸管'],ic_ret:['คืน','Return','还'],ic_sort:['แยก','Sort','分类'],
+sh_equip:['รับอุปกรณ์','Get gear','领用品'],sh_water:['น้ำ','Water','水'],sh_food:['ข้าว','Meal','餐'],sh_bag:['ถุง','Bag','袋'],sh_straw:['หลอด','Straw','吸管'],sh_ret:['คืน','Return','还'],sh_sort:['แยก','Sort','分类'],
+// ---- G5
+scanHint:['ให้ลูกทัวร์สแกนด้วยกล้องมือถือ','Tourists scan with their phone camera','让团员用手机相机扫描'],roomCode:['รหัสห้อง','Room code','房间代码'],
+simScan:['(สาธิต) แตะ QR เพื่อจำลองการสแกนของลูกทัวร์','(Demo) tap the QR to simulate a tourist scanning','（演示）点击二维码模拟游客扫码'],
+joined:['เข้าร่วมแล้ว','Joined','已加入'],ofN:['คน','','人'],
+gGearTitle:['ภารกิจไกด์: พกชุดอุปกรณ์','Guide mission: carry the gear kit','导游任务：携带用品包'],gScore:['+20 คะแนนไกด์','+20 guide pts','+20 导游积分'],
+cup:['แก้วพับได้','Foldable cup','折叠杯'],bagE:['ถุงผ้า','Cloth bag','布袋'],piece:['ใบ','pcs','个'],startTrip:['เริ่มทริป','Start trip','开始行程'],
+// ---- G6
+nowAt:['ตอนนี้','Now','现在'],opened:['ภารกิจที่เปิด:','Open missions:','开放任务：'],editTT:['แก้ไขตาราง ›','Edit timetable ›','编辑时间表 ›'],nextStop:['จุดถัดไป ›','Next stop ›','下一站 ›'],
+photosWait:['มีรูปรอตรวจ','Photos waiting:','待审照片'],photosUnit:['รูป','','张'],reviewLater:['ตรวจตอนว่าง ›','Review later ›','稍后审核 ›'],noPhotos:['ไม่มีรูปรอตรวจ','No photos to review','没有待审照片'],
+lent:['อุปกรณ์ที่ให้ยืม','Gear on loan','出借用品'],borrow:['ยืม','Out','借出'],ret:['คืน','Back','归还'],plusBorrow:['+ ยืม','+ Lend','+ 借出'],plusRet:['+ คืน','+ Return','+ 归还'],
+gMiss:['ภารกิจของไกด์','Guide missions','导游任务'],gm_gear:['พกชุดอุปกรณ์','Carry gear kit','携带用品包'],gm_review:['ตรวจรูปครบทุกรอบ','Review every round of photos','审完每一轮照片'],gm_sort:['พากลุ่มแยกขยะ','Lead group sorting','带队分类垃圾'],gm_ret:['ได้อุปกรณ์คืนครบ','Get all gear back','收回全部用品'],gm_ret90:['ได้อุปกรณ์คืนครบ (≥ 90%)','Get all gear back (≥ 90%)','收回全部用品（≥ 90%）'],
+// ---- G6b
+editTitle:['แก้ไขตารางเวลา','Edit timetable','编辑时间表'],editHint:['ลากเพื่อสลับลำดับ · แตะเพื่อแก้เวลา · ลูกทัวร์ได้รับแจ้งเตือนทันทีเมื่อกดส่ง','Drag to reorder · tap to edit time · tourists are notified right away when you send','拖动排序 · 点击修改时间 · 发送后游客立即收到通知'],
+passed:['ผ่านแล้ว','Done','已过'],restore:['คืนค่า','Restore','恢复'],cancelRain:['ยกเลิก (ฝนตก)','Cancelled (rain)','已取消（下雨）'],cancelled:['ยกเลิก','Cancelled','已取消'],was:['เดิม','was','原'],
+msgLbl:['ข้อความถึงลูกทัวร์ (ไม่บังคับ)','Message to tourists (optional)','给团员的留言（可选）'],rainMsg:['ฝนตก ขอย้ายไปตลาดก่อนนะครับ','It’s raining — let’s go to the market first.','下雨了，我们先去市场吧。'],
+sendNew:['ส่งตารางใหม่ให้ลูกทัวร์','Send new timetable','把新时间表发给团员'],cancel:['ยกเลิก','Cancel','取消'],
+sTime:['เวลา','Time','时间'],sUp:['↑ เลื่อนขึ้น','↑ Move up','↑ 上移'],sDown:['↓ เลื่อนลง','↓ Move down','↓ 下移'],sDel:['ลบช่วงนี้','Delete this slot','删除此时段'],sCancel:['ยกเลิกช่วงนี้','Cancel this slot','取消此时段'],sRestore:['คืนค่าช่วงนี้','Restore this slot','恢复此时段'],done:['เสร็จ','Done','完成'],
+sentTT:['ส่งตารางใหม่ให้ลูกทัวร์แล้ว','New timetable sent to tourists','已把新时间表发给团员'],
+// ---- G7
+reviewTitle:['ตรวจรูปภารกิจ','Review mission photos','审核任务照片'],fAll:['ทั้งหมด','All','全部'],fFood:['ไม่ใช้กล่อง','No box','不用盒'],fSort:['แยกขยะ','Sorting','分类'],
+approvedAll:['อนุมัติไว้ให้แล้วทุกรูป · แตะรูปที่ไม่ผ่านเพื่อตีกลับ','All approved by default · tap a photo that fails to send it back','默认全部通过 · 点击不合格的照片退回'],
+photo:['รูป','Photo','照片'],pass:['✓ ผ่าน','✓ Pass','✓ 通过'],rej:['✕ ตีกลับ','✕ Rejected','✕ 退回'],rejected:['ตีกลับ','Rejected','退回'],
+confirmN:['ยืนยัน','Confirm','确认'],passN:['ผ่าน','pass','通过'],rejN:['ตีกลับ','rejected','退回'],
+why:['เหตุผลที่ตีกลับ','Reason for sending back','退回原因'],rv1:['รูปไม่เห็นภาชนะ','The container isn’t visible','看不到容器'],rv2:['รูปไม่ชัด','Photo is blurry','照片不清晰'],rv3:['ไม่ตรงภารกิจ','Doesn’t match the mission','与任务不符'],rv4:['ผ่าน (ยกเลิกการตีกลับ)','Pass (undo reject)','通过（撤销退回）'],
+pl_water:['ไม่ซื้อขวด','No bottle','不买瓶装水'],pl_food:['ไม่ใช้กล่อง','No box','不用盒'],pl_bag:['ไม่รับถุง','No bag','不要袋'],pl_straw:['ไม่ใช้หลอด','No straw','不用吸管'],pl_ret:['คืนอุปกรณ์','Return gear','还用品'],pl_sort:['แยกขยะ','Sorting','分类'],
+notified:['แจ้งผลให้ลูกทัวร์แล้ว','Tourists have been notified','已通知游客'],
+// ---- G8
+closeTrip:['ปิดทริป','Close trip','结束行程'],checkRet:['เช็กคืนอุปกรณ์','Check returned gear','核对归还用品'],reportLost:['แจ้งของหาย/ชำรุด ›','Report lost/damaged ›','报告丢失/损坏 ›'],lost:['หาย','lost','丢失'],
+pctDone:['ลูกทัวร์ทำภารกิจสำเร็จ','of tourists completed missions','团员完成任务'],guidePts:['คะแนนไกด์ทริปนี้','Guide points this trip','本次导游积分'],closeSend:['ปิดทริป & ส่งข้อมูล','Close trip & send data','结束行程并上传数据'],offline:['ไม่มีสัญญาณ? ระบบส่งให้อัตโนมัติเมื่อออนไลน์','No signal? Data is sent automatically when you’re online','没有信号？联网后自动上传'],
+whichLost:['แจ้งของหาย/ชำรุด — เลือกรายการ','Report lost/damaged — choose item','报告丢失/损坏 — 选择物品'],lostNone:['ไม่มีของที่ยังอยู่กับลูกทัวร์ให้แจ้ง','Nothing is still out with tourists','没有还在游客手里的物品'],
+tripClosed:['ปิดทริปแล้ว ส่งข้อมูลถึงบริษัทแล้ว','Trip closed · data sent to the company','行程已结束 · 数据已发送给公司'],
+// ---- Profile
+profile:['โปรไฟล์','Profile','我的'],logout:['ออกจากระบบ','Log out','退出登录'],pfCompany:['บริษัท: [ชื่อบริษัทนำเที่ยว]','Company: [tour company]','公司：[旅行社名称]'],pfLang:['ภาษา','Language','语言'],
+// ---- T0/T1
+t0join:['เข้าร่วมทริป','Join trip','加入行程'],guestTitle:['เข้าแบบผู้เยี่ยมชม','Continue as guest','以访客身份进入'],recommend:['แนะนำ','Recommended','推荐'],guestTxt:['ไม่ต้องสมัคร ใส่แค่ชื่อเล่นกับสัญชาติ เล่นได้ทันที','No sign-up. Just a nickname and nationality, and you can play right away','无需注册，只填昵称和国籍即可开始'],
+startNow:['เริ่มเลย','Start now','马上开始'],or:['หรือ','or','或'],haveAcc:['มีบัญชีแล้ว? เข้าสู่ระบบ','Have an account? Log in','已有账号？登录'],haveAccTxt:['แต้มสะสมจากทริปก่อนจะตามมาด้วย','Points from earlier trips come along','以前行程的积分会一并带来'],
+byGoogle:['เข้าสู่ระบบด้วย Google','Log in with Google','使用 Google 登录'],byLine:['เข้าสู่ระบบด้วย LINE','Log in with LINE','使用 LINE 登录'],byEmail:['เข้าสู่ระบบด้วยอีเมล','Log in with email','使用邮箱登录'],
+noAcc:['ยังไม่มีบัญชี? สมัครได้ตอนจบทริป แต้มที่ได้ในทริปนี้ไม่หาย','No account yet? Sign up at the end of the trip — points from this trip are kept','还没有账号？行程结束时可注册，本次积分不会丢失'],
+loggedIn:['เข้าสู่ระบบแล้ว (จำลอง)','Logged in (simulated)','已登录（模拟）'],
+t1tag:['เที่ยวสนุก ลดพลาสติก ช่วยชุมชน','Enjoy the trip, cut plastic, help the community','玩得开心，减少塑料，帮助社区'],joining:['คุณกำลังเข้าร่วม','You are joining','你正在加入'],
+nick:['ชื่อเล่น (แสดงในกลุ่ม)','Nickname (shown to the group)','昵称（团内显示）'],nickPh:['เช่น นิด','e.g. Nid','例如：妮'],nat:['สัญชาติ','Nationality','国籍'],
+pdpa:['ยินยอมให้บันทึกกิจกรรมแบบไม่ระบุตัวตน เพื่อปรับปรุงทริป (PDPA)','I agree to anonymous activity logging to improve trips (PDPA)','同意匿名记录活动以改进行程（PDPA）'],readMore:['อ่านเพิ่ม','Read more','了解更多'],
+pdpaFull:['เราเก็บเฉพาะข้อมูลกิจกรรมแบบไม่ระบุตัวตน (ภารกิจที่ทำ สัญชาติ ภาษา) เพื่อให้บริษัทนำเที่ยวและชุมชนปรับปรุงทริป รูปที่ถ่ายใช้เพื่อให้ไกด์ตรวจเท่านั้น','We only keep anonymous activity data (missions done, nationality, language) so tour companies and communities can improve trips. Photos are used only for the guide’s review.','我们只保留匿名活动数据（完成的任务、国籍、语言），供旅行社和社区改进行程。照片仅用于导游审核。'],
+joinTrip:['เข้าร่วมทริป','Join the trip','加入行程'],noApp:['ไม่ต้องโหลดแอป · ไม่ต้องสมัครสมาชิก','No app to install · no sign-up','无需下载应用 · 无需注册'],
+n_TH:['ไทย','Thailand','泰国'],n_JP:['ญี่ปุ่น','Japan','日本'],n_CN:['จีน','China','中国'],n_KR:['เกาหลี','Korea','韩国'],n_DE:['เยอรมนี','Germany','德国'],n_US:['สหรัฐฯ','USA','美国'],n_VN:['เวียดนาม','Vietnam','越南'],n_FR:['ฝรั่งเศส','France','法国'],n_UK:['อังกฤษ','UK','英国'],n_XX:['อื่น ๆ','Other','其他'],
+// ---- T2
+t2title:['เลือกการภารกิจของคุณ','Choose your missions','选择你的任务'],t2sub:['อยากทำภารกิจไหนบ้าง? ทำแบบไหนก็ได้ที่สะดวก','Which missions do you want? Do it whichever way suits you','想做哪些任务？用你方便的方式完成'],
+borrowBanner:['ไม่ได้พกกระบอกน้ำหรือถุงผ้า? ยืมไกด์ได้เลย','No bottle or cloth bag? Borrow from your guide','没带水壶或布袋？向导游借'],borrowed:['ขอยืมแล้ว: แก้วพับ 1 ใบ ✓ แตะอีกครั้งเพื่อยกเลิก','Requested: 1 foldable cup ✓ tap again to cancel','已申请借：折叠杯 1 个 ✓ 再点一次取消'],
+mWater:['ดื่มน้ำโดยไม่ซื้อขวดพลาสติก','Drink water without buying a plastic bottle','喝水不买塑料瓶装水'],mFood:['มื้อกลางวันไม่ใช้กล่องพลาสติก/โฟม','Lunch with no plastic box or foam','午餐不用塑料盒/泡沫盒'],mBag:['ซื้อของฝากโดยไม่รับถุงพลาสติก','Buy souvenirs without a plastic bag','买纪念品不要塑料袋'],mStraw:['ไม่ใช้หลอด/แก้วพลาสติก','No plastic straw or cup','不用塑料吸管/杯'],mRet:['คืนอุปกรณ์ที่ยืม','Return borrowed gear','归还借用的用品'],mSort:['แยกขยะทิ้งให้ถูกถัง','Sort waste into the right bin','垃圾分类投放正确'],
+dWater:['กระบอกน้ำ · แก้วพับ · เติมที่ร้าน','Own bottle · foldable cup · refill at shop','水壶 · 折叠杯 · 店里加水'],dFood:['กล่องตัวเอง · กินที่ร้าน · ภาชนะร้าน','Own box · eat in · shop’s reusable ware','自带饭盒 · 店内用餐 · 店家餐具'],dBag:['ถุงผ้า · ตะกร้าชุมชน','Cloth bag · community basket','布袋 · 社区篮子'],dStraw:['บอกร้านว่า "ไม่รับหลอด"','Tell the shop “no straw”','告诉店家“不要吸管”'],dRet:['เฉพาะคนที่ยืมจากไกด์','Only if you borrowed from the guide','仅限向导游借过用品的人'],dSort:['สูงสุด 2 ครั้ง · ไม่นับอันดับ','Up to 2 times · not counted in ranking','最多 2 次 · 不计入排名'],
+chooseN:['เลือก','Selected','已选'],missionsUnit:['ภารกิจ','missions','个任务'],maxP:['สูงสุด','up to','最多'],toTrip:['ไปหน้าทริป','Go to my trip','进入行程'],
+// ---- T3
+hello:['สวัสดี','Hello','你好'],rankTag:['อันดับ','Rank','排名'],ready:['แต้มใช้ได้','Points to use','可用积分'],pendingL:['รอไกด์ตรวจ','Awaiting guide','待导游审核'],avoided:['พลาสติกที่เลี่ยงได้','Plastic avoided','已避免的塑料'],pcs:['ชิ้น','pcs','件'],
+groupGoal:['เป้าหมายกลุ่ม','Group goal','团队目标'],goalReward:['ถึง 80% ทั้งกลุ่มได้ขนมพื้นเมือง','Reach 80% and everyone gets a local snack','达到 80%，全组获得本地小吃'],
+nowCard:['ตอนนี้','Now','现在'],nMissions:['ภารกิจ','missions','个任务'],noMissionHere:['จุดนี้ไม่มีภารกิจที่คุณเลือก','No missions you picked at this stop','此站没有你选择的任务'],allDone:['ครบทุกจุดแล้ว!','All stops complete!','所有站点已完成！'],seeSummary:['ดูสรุปทริป','See trip summary','查看行程总结'],
+todayTT:['ตารางวันนี้','Today’s timetable','今日时间表'],waiting:['รอตรวจ','Pending','待审'],approvedTag:['ผ่านแล้ว','Approved','已通过'],
+navTT:['ตาราง','Timetable','时间表'],navRank:['อันดับ','Ranking','排名'],navReward:['รางวัล','Rewards','奖励'],
+// ---- T3b/c
+ttTitle:['ตารางวันนี้','Today’s timetable','今日时间表'],updAt:['อัปเดต 11:05','Updated 11:05','更新于 11:05'],movedFrom:['เลื่อนจาก','Moved from','原定'],nowDot:['ตอนนี้','Now','现在'],missionsColon:['ภารกิจ:','Missions:','任务：'],seeMissionsHere:['ดูภารกิจที่จุดนี้','See missions at this stop','查看此站任务'],
+updTitle:['ไกด์ต้นอัปเดตตาราง','Guide Ton updated the timetable','导游通更新了时间表'],justNow:['เมื่อสักครู่ · 11:05','Just now · 11:05','刚刚 · 11:05'],changed:['สิ่งที่เปลี่ยน','What changed','变更内容'],moved:['เลื่อนตามเวลาใหม่','Follows new time','随新时间调整'],seeNew:['ดูตารางใหม่','View new timetable','查看新时间表'],gotIt:['รับทราบ','Got it','知道了'],
+// ---- T4
+t4title:['ภารกิจ','Mission','任务'],pieceAvoid:['เลี่ยงพลาสติก 1 ชิ้น','Avoids 1 plastic item','避免 1 件塑料'],anyWay:['ทำแบบไหนก็ได้','Any way works','任选一种方式'],
+f1:['ใส่กล่องที่พกมา','Use the box you brought','用自带饭盒'],f1d:['ถ้ามีกล่องหรือปิ่นโต','If you have a box or tiffin','如果有饭盒或提篮'],f2:['กินที่ร้าน','Eat at the shop','在店内用餐'],f2d:['ใช้จาน-ชามของร้าน','Use the shop’s plates and bowls','使用店里的碗盘'],f3:['ขอภาชนะใช้ซ้ำจากร้าน','Borrow reusable ware from the shop','向店家借可重复使用的餐具'],f3d:['ร้านพาร์ตเนอร์มีให้ยืม','Partner shops lend them','合作商店可借'],
+w1:['ใช้กระบอกน้ำที่พกมา','Use your own bottle','用自带水壶'],w1d:['กระบอกน้ำหรือแก้วส่วนตัว','Your own bottle or cup','自己的水壶或杯子'],w2:['ใช้แก้วพับจากไกด์','Use the guide’s foldable cup','用导游的折叠杯'],w2d:['ยืมได้จากไกด์','Borrow from your guide','向导游借'],w3:['เติมน้ำที่ร้าน/จุดเติม','Refill at a shop or refill point','在店里/加水点加水'],w3d:['ร้านพาร์ตเนอร์ให้เติมฟรี','Partner shops refill for free','合作商店免费加水'],
+b1:['ใช้ถุงผ้า','Use a cloth bag','用布袋'],b1d:['ถุงผ้าที่พกมาหรือยืมจากไกด์','Yours or borrowed from the guide','自带或向导游借'],b2:['ใช้ตะกร้าชุมชน','Use a community basket','用社区篮子'],b2d:['ร้านมีให้ยืมระหว่างเลือกของ','The shop lends them while you browse','挑选时店里可借'],b3:['ถือของเองไม่รับถุง','Carry items without a bag','手拿不要袋子'],b3d:['บอกร้านว่า "ไม่รับถุง"','Tell the shop “no bag”','告诉店家“不要袋子”'],
+s1m:['บอกร้านว่าไม่รับหลอด','Tell the shop no straw','告诉店家不要吸管'],s1d:['พูดตอนสั่งเครื่องดื่ม','Say it when ordering','点单时说明'],s2m:['ใช้หลอดไม้ไผ่/หลอดส่วนตัว','Use a bamboo/own straw','用竹吸管/自带吸管'],s2d:['มีขายที่ร้านชุมชน','Sold at community shops','社区商店有售'],s3m:['ใช้แก้วส่วนตัว','Use your own cup','用自带杯'],s3d:['ไม่ใช้แก้วพลาสติกของร้าน','Skip the shop’s plastic cup','不用店家塑料杯'],
+r1:['คืนครบทุกชิ้น','Return everything','全部归还'],r1d:['คืนให้ไกด์ที่จุดส่งกลับ','Hand back to the guide at drop-off','在送返点交还导游'],r2:['คืนบางชิ้น','Return some items','归还部分物品'],r2d:['แจ้งไกด์ว่าชิ้นไหนยังไม่คืน','Tell the guide what is still out','告诉导游还有哪些没还'],
+ph_food:['แตะเพื่อถ่ายรูปอาหาร / ภาชนะ','Tap to photograph your food / container','点击拍摄食物 / 容器'],ph_water:['แตะเพื่อถ่ายรูปขวด / แก้ว','Tap to photograph your bottle / cup','点击拍摄水壶 / 杯子'],ph_bag:['แตะเพื่อถ่ายรูปถุงผ้า / ของที่ซื้อ','Tap to photograph your bag / purchase','点击拍摄布袋 / 所买物品'],ph_straw:['แตะเพื่อถ่ายรูปเครื่องดื่ม','Tap to photograph your drink','点击拍摄饮品'],ph_ret:['แตะเพื่อถ่ายรูปอุปกรณ์ที่คืน','Tap to photograph the gear you return','点击拍摄归还的用品'],
+photoRule:['ถ่ายเฉพาะของ ไม่ต้องถ่ายหน้าตัวเองหรือคนอื่น','Photograph the item only — no faces, yours or others’','只拍物品，不要拍自己或他人的脸'],sample:['ใช้รูปตัวอย่าง (สาธิต)','Use a sample photo (demo)','使用示例照片（演示）'],photoOk:['✓ แนบรูปแล้ว','✓ Photo added','✓ 已添加照片'],retake:['แตะเพื่อเปลี่ยนรูป','Tap to change','点击更换'],
+sendGuide:['ส่งรูปให้ไกด์ตรวจ','Send photo to guide','把照片发给导游审核'],sentGuide:['ส่งให้ไกด์ตรวจแล้ว','Sent to your guide','已发给导游审核'],toGuide:['ไปมุมไกด์ →','To guide →','去导游端 →'],
+// ---- T5
+afterLunch:['หลังมื้อกลางวัน','After lunch','午餐后'],bins:['ทิ้งถังไหนดี?','Which bin?','投哪个桶？'],usedN:['ใช้แล้ว','Used','已用'],
+binY:['ถังเหลือง · รีไซเคิล','Yellow · Recycle','黄桶 · 可回收'],binYd:['ขวดพลาสติก · กระป๋อง · แก้ว','Plastic bottles · cans · glass','塑料瓶 · 易拉罐 · 玻璃'],binG:['ถังเขียว · ขยะเปียก','Green · Wet waste','绿桶 · 湿垃圾'],binGd:['เศษอาหาร · เปลือกผลไม้','Food scraps · fruit peel','剩饭菜 · 果皮'],binB:['ถังน้ำเงิน · ขยะทั่วไป','Blue · General waste','蓝桶 · 其他垃圾'],binBd:['ถุงขนม · โฟม · หลอด','Snack bags · foam · straws','零食袋 · 泡沫 · 吸管'],binR:['ถังแดง · ขยะอันตราย','Red · Hazardous','红桶 · 有害垃圾'],binRd:['ถ่าน · สเปรย์','Batteries · sprays','电池 · 喷雾罐'],
+pourTip:['เทน้ำออกจากขวด/แก้วก่อนทิ้ง','Pour out liquid before discarding','丢弃前先倒空液体'],photoBin:['ถ่ายรูปตอนทิ้งลงถัง','Photograph the moment you drop it in','拍下投放入桶的瞬间'],aiScan:['✨ สแกนขยะด้วย AI','✨ Scan waste with AI','✨ 用 AI 扫描垃圾'],sortLimit:['ภารกิจนี้ทำได้สูงสุด 2 ครั้งแล้ว','You’ve reached the 2-time limit for this mission','此任务已达 2 次上限'],
+// ---- T6
+guideApproved:['ไกด์อนุมัติแล้ว ✓','Approved by guide ✓','导游已通过 ✓'],stampOf:['ตราประจำจุด','Stamp for','站点印章'],stampLanna:['(ลายล้านนา)','(Lanna pattern)','（兰纳图案）'],
+youAvoided:['คุณเลี่ยง','You avoided','你避免了'],box1:['คุณเลี่ยงกล่องพลาสติกได้ 1 ชิ้น','You avoided 1 plastic box','你避免了 1 个塑料盒'],bottle1:['คุณเลี่ยงขวดพลาสติกได้ 1 ชิ้น','You avoided 1 plastic bottle','你避免了 1 个塑料瓶'],bag1:['คุณเลี่ยงถุงพลาสติกได้ 1 ชิ้น','You avoided 1 plastic bag','你避免了 1 个塑料袋'],straw1:['คุณเลี่ยงหลอด/แก้วพลาสติกได้ 1 ชิ้น','You avoided 1 plastic straw/cup','你避免了 1 个塑料吸管/杯'],ret1:['คืนอุปกรณ์ครบแล้ว','Borrowed gear returned','借用的用品已归还'],sort1:['แยกขยะถูกถังแล้ว','Waste sorted correctly','垃圾分类正确'],
+rankInTrip:['อันดับในทริป','Rank in trip','行程排名'],stampBook:['สมุดตรา','Stamp book','印章册'],moreToGoal:['อีก','Just','再差'],moreToGoal2:['ทั้งกลุ่มได้ขนมพื้นเมือง!','and the whole group gets a local snack!','全组即可获得本地小吃！'],goalReached:['ถึงเป้าหมายแล้ว! ทั้งกลุ่มได้ขนมพื้นเมือง','Goal reached! Everyone gets a local snack','目标达成！全组获得本地小吃'],
+seeRank:['ดูอันดับ','See ranking','查看排名'],backTrip:['กลับหน้าทริป','Back to my trip','返回行程'],
+rejTitle:['ไกด์ขอให้ถ่ายใหม่','Your guide asks for a new photo','导游请你重拍'],retakeBtn:['ถ่ายใหม่','Retake','重拍'],
+// ---- T7
+lbTitle:['อันดับในทริปนี้','Ranking in this trip','本次行程排名'],lbSub:['นับเฉพาะแต้มที่ไกด์ตรวจแล้ว · แยกขยะไม่นับ','Only guide-approved points count · sorting not counted','仅计导游已审核的积分 · 分类不计入'],
+you:['คุณ','You','你'],moreTop3:['อีก','','还差'],moreTop3b:['P จะขึ้น Top 3','P to reach the Top 3','P 即可进入前三'],inTop3:['คุณอยู่ใน Top 3 แล้ว!','You’re in the Top 3!','你已进入前三！'],top3Prize:['Top 3 ตอนจบทริป รับคูปองพิเศษจากชุมชน','Top 3 at the end of the trip get a special coupon from the community','行程结束时前三名可获社区特别优惠券'],showName:['แสดงชื่อของฉันในอันดับ','Show my name in the ranking','在排名中显示我的名字'],hiddenName:['ผู้เล่นนิรนาม','Anonymous','匿名玩家'],
+// ---- T8
+rwTitle:['รางวัลจากชุมชน','Community rewards','社区奖励'],usable:['ใช้ได้','Usable','可用'],pendingNoUse:['รอตรวจ (ยังใช้ไม่ได้)','Pending (not usable yet)','待审核（暂不可用）'],redeemNow:['แลกได้ตอนนี้','Redeem now','现在可兑换'],redeem:['แลก','Redeem','兑换'],moreP:['อีก','','还差'],
+r1t:['ส่วนลด 10%','10% off','九折优惠'],r1s:['ร้านกาแฟชุมชน','Community coffee shop','社区咖啡店'],r2t:['ขนมพื้นเมือง 1 ชิ้น','1 local snack','本地小吃 1 份'],r2s:['ร้านป้าแดง','Auntie Daeng’s shop','丹阿姨小店'],r3t:['Workshop ย้อมผ้า ลด 30 บาท','Dye workshop – 30 baht off','扎染工作坊减 30 泰铢'],r3s:['บ้านผ้าคราม','Indigo Cloth House','靛蓝布屋'],
+myCoupons:['คูปองของฉัน','My coupons','我的优惠券'],noCoupon:['ยังไม่มีคูปอง — แลกแต้มด้านบนได้เลย','No coupons yet — redeem points above','还没有优惠券 — 用上面的积分兑换'],couponHint:['ให้ร้านสแกน · ใช้ได้ครั้งเดียว · หมดอายุสิ้นวัน','Shop scans it · single use · expires end of day','请店家扫描 · 仅限一次 · 当天有效'],used:['ใช้แล้ว','Used','已使用'],redeemed:['แลกแล้ว — คูปองอยู่ในรายการด้านล่าง','Redeemed — coupon is listed below','已兑换 — 优惠券在下方'],
+cpTitle:['ให้ร้านสแกนคูปองนี้','Show this to the shop','请店家扫描此券'],toShop:['ไปมุมร้านค้า →','To shop →','去商店端 →'],showShop:['(สาธิต) ไปมุมร้านค้าเพื่อจำลองการสแกน','(Demo) go to the shop view to simulate the scan','（演示）去商店端模拟扫码'],shopQr:['ร้านค้า','Shop','商店'],
+// ---- T9
+tripDone:['จบทริปแล้ว!','Trip complete!','行程结束！'],youAvoidedL:['คุณเลี่ยงพลาสติกได้','You avoided','你避免了'],groupDid:['กลุ่มทำได้','group did it','团队完成'],stampsL:['สมุดตรา','stamps','印章'],rankL:['อันดับ','rank','排名'],
+keepP:['เก็บ','Keep','保留'],keepP2:['P ไว้ใช้ทริปหน้าไหม?','P for your next trip?','P 留到下次行程？'],signupTxt:['สมัครสมาชิก แต้มไม่หาย ใช้ได้กับทริปและร้านในเครือข่าย (หมดอายุ 6 เดือน)','Sign up so your points stay — usable on trips and shops in the network (expire in 6 months)','注册后积分不会丢失，可用于联盟内的行程和商店（6 个月后过期）'],
+share:['แชร์ผลลัพธ์','Share my result','分享成绩'],noThanks:['ไม่เป็นไร ขอบคุณ','No thanks','不用了，谢谢'],signedUp:['สมัครแล้ว (จำลอง) — แต้มจะถูกเก็บไว้','Signed up (simulated) — your points are kept','已注册（模拟）— 积分已保留'],thanks:['ขอบคุณที่ร่วมลดพลาสติกกับเรา 🌱','Thanks for cutting plastic with us 🌱','感谢你和我们一起减塑 🌱'],shared:['คัดลอกผลลัพธ์แล้ว (จำลอง)','Result copied (simulated)','成绩已复制（模拟）'],
+u_bottle:['ขวด','Bottle','瓶'],u_box:['กล่อง','Box','盒'],u_bag:['ถุง','Bag','袋'],u_straw:['หลอด','Straw','吸管'],
+// ---- S1
+shopTitle:['ร้านกาแฟชุมชน','Community coffee shop','社区咖啡店'],shopTitle2:['ร้านป้าแดง','Auntie Daeng’s shop','丹阿姨小店'],shopTitle3:['บ้านผ้าคราม','Indigo Cloth House','靛蓝布屋'],scanCust:['สแกนคูปองของลูกค้า','Scan the customer’s coupon','扫描顾客的优惠券'],tapScan:['แตะกรอบเพื่อจำลองสแกน','Tap the frame to simulate a scan','点击取景框模拟扫描'],
+valid:['ใช้ได้ ✓','Valid ✓','有效 ✓'],customer:['ลูกค้า:','Customer:','顾客：'],trip:['ทริป','trip','行程'],coPays:['บริษัทนำเที่ยวชำระให้ร้าน','The tour company pays the shop','旅行社将向商店支付'],baht:['บาท','baht','泰铢'],monthly:['(สรุปจ่ายรายเดือน)','(settled monthly)','（按月结算）'],confirmUse:['ยืนยันใช้สิทธิ์','Confirm redemption','确认核销'],usedDone:['ใช้สิทธิ์แล้ว ✓','Redeemed ✓','已核销 ✓'],noCp:['ยังไม่พบคูปอง — ให้ลูกค้าเปิด QR คูปอง','No coupon found — ask the customer to open their coupon QR','未发现优惠券 — 请顾客打开优惠券二维码'],scanAgain:['สแกนคูปองถัดไป','Scan next coupon','扫描下一张'],
+// ---- A1/A2
+aiTitle:['AI สแกนขยะ','AI waste scan','AI 垃圾扫描'],aiFound:['พบขยะ 3 ชิ้น · ถือนิ่ง ๆ','3 items found · hold steady','发现 3 件垃圾 · 请拿稳'],aiPet:['ขวด PET 94% → ถังเหลือง','PET bottle 94% → yellow bin','PET 瓶 94% → 黄桶'],aiFood:['เศษอาหาร 88% → ถังเขียว','Food scraps 88% → green bin','厨余 88% → 绿桶'],aiSnack:['ถุงขนม 71% → ถังน้ำเงิน ?','Snack bag 71% → blue bin ?','零食袋 71% → 蓝桶 ?'],aiAim:['ส่องให้เห็นขยะทั้งหมดในเฟรม','Point so all the waste is in frame','让所有垃圾都在画面内'],aiSim:['ฉากจำลอง — กล้องจริงยังไม่เชื่อมต่อ','Simulated scene — real camera not connected','模拟画面 — 未连接真实相机'],
+aiResult:['ผลการสแกน','Scan result','扫描结果'],aiDrop:['ทิ้ง 3 ชิ้น ลง 3 ถัง','Drop 3 items into 3 bins','3 件垃圾投入 3 个桶'],aiPetN:['ขวด PET','PET bottle','PET 瓶'],aiFoodN:['เศษอาหาร','Food scraps','厨余'],aiSnackN:['ถุงขนม? (AI ไม่แน่ใจ 71%)','Snack bag? (AI unsure, 71%)','零食袋？（AI 不确定 71%）'],aiRight:['ใช่ ถูกต้อง','Yes, correct','对，正确'],aiFix:['แก้ไขประเภท','Change type','修改类别'],aiTip:['ถุงขนมเคลือบอลูมิเนียม รีไซเคิลไม่ได้ ทิ้งถังทั่วไป','Foil-lined snack bags can’t be recycled — use the general bin','铝箔零食袋无法回收，请投其他垃圾桶'],aiSend:['ส่งเป็นหลักฐานภารกิจแยกขยะ (+5 P)','Submit as sorting-mission proof (+5 P)','作为分类任务凭证提交（+5 P）'],aiAgain:['สแกนอีกครั้ง','Scan again','重新扫描'],
+// ---- Dashboard
+dTab1:['ผลลดขยะ','Waste results','减废成果'],dTab2:['พฤติกรรมผู้ใช้','User behaviour','用户行为'],dTab3:['Insight สัญชาติ','Nationality insight','国籍洞察'],dMonth:['ธันวาคม 2569','December 2026','2026年12月'],
+dRes:['ผลลดขยะ','Waste results','减废成果'],dBeh:['พฤติกรรมผู้ใช้','User behaviour','用户行为'],dIns:['Insight ตามสัญชาติ','Insight by nationality','按国籍洞察'],
+k1l:['พลาสติกใช้จริง / คน / ทริป','Plastic used / person / trip','人均每次行程实际塑料用量'],k1s:['ฐาน 8.0 · ลด 47%','Baseline 8.0 · down 47%','基线 8.0 · 减少 47%'],k2l:['ชิ้นที่หลีกเลี่ยงได้','Items avoided','已避免件数'],k2s:['100 นักท่องเที่ยว','100 tourists','100 名游客'],k3l:['ทำภารกิจสำเร็จ','Missions completed','任务完成率'],k3s:['เป้า 80%','Target 80%','目标 80%'],k4l:['อุปกรณ์คืนครบ','Gear returned','用品归还率'],k4s:['หาย 2 ใบ','2 lost','丢失 2 个'],
+spotTitle:['อัตราทำภารกิจสำเร็จ แยกตามจุดแวะ','Mission success by stop','各站点任务完成率'],sp_a:['ประตูท่าแพ','Tha Phae Gate','塔佩门'],sp_b:['วัดเมืองเก่า','Old City temple','古城寺庙'],sp_c:['ตลาดชุมชน','Community market','社区市场'],sp_d:['ร้านของฝาก','Souvenir shop','纪念品店'],sp_e:['จุดเติมน้ำ A','Water point A','加水点 A'],
+insD1:['Insight: จุดเติมน้ำ A ทำสำเร็จ 30% · เหตุผลหลัก "ไม่มีจุดเติมที่สะดวก" (ไกด์รายงาน 6 ครั้ง) → เสนอชุมชนเพิ่มจุดเติมน้ำ แล้ววัดผลก่อน–หลัง','Insight: Water point A only reaches 30% · main reason “no convenient refill point” (6 guide reports) → propose the community add a refill point, then measure before/after','洞察：加水点 A 仅完成 30% · 主要原因“没有方便的加水点”（导游上报 6 次）→ 建议社区增设加水点，并对比前后效果'],
+typeTitle:['ชนิดพลาสติกที่เลี่ยงได้ (ชิ้น)','Plastic types avoided (items)','已避免的塑料类型（件）'],ty_a:['ขวดน้ำ','Water bottles','瓶装水'],ty_b:['กล่องอาหาร','Food boxes','食品盒'],ty_c:['ถุง','Bags','袋子'],ty_d:['หลอด/แก้ว','Straws/cups','吸管/杯'],sortOk:['แยกขยะถูกถัง 87% (ภารกิจทางเลือก)','Sorted correctly 87% (optional mission)','正确分类 87%（可选任务）'],
+liveTrip:['ทริปที่เพิ่งปิด','Just closed','刚结束的行程'],liveSent:['ส่งข้อมูลเข้าแดชบอร์ดแล้ว','data sent to this dashboard','数据已进入此看板'],redeemedNow:['คูปองที่ร้านใช้แล้ว','Coupons redeemed at shops','商店已核销优惠券'],
+funnel:['Funnel การใช้งาน (คน)','Usage funnel (people)','使用漏斗（人）'],fn1:['สแกน QR','Scanned QR','扫码'],fn2:['เข้าห้อง','Joined room','进入房间'],fn3:['รับภารกิจ','Picked missions','领取任务'],fn4:['ส่งรูป ≥1','Sent ≥1 photo','提交 ≥1 张照片'],fn5:['แลกรางวัล','Redeemed reward','兑换奖励'],fn6:['สมัครสมาชิก','Signed up','注册会员'],
+accTitle:['อัตรารับภารกิจ (เลือกทำ)','Mission pick rate (optional)','任务选择率（自选）'],ac1:['ไม่ซื้อขวดน้ำ','No bottle','不买瓶装水'],ac2:['ไม่ใช้กล่อง','No box','不用盒'],ac3:['ไม่รับถุง','No bag','不要袋'],ac4:['ไม่ใช้หลอด','No straw','不用吸管'],ac5:['แยกขยะ','Sorting','分类'],
+natTitle:['ทำสำเร็จ แยกตามสัญชาติ','Success by nationality','按国籍的完成率'],nn_TH:['ไทย','Thai','泰国'],nn_CN:['จีน','Chinese','中国'],nn_JP:['ญี่ปุ่น','Japanese','日本'],nn_EU:['ยุโรป','European','欧洲'],nn_US:['อเมริกา','American','美国'],nn_KR:['เกาหลี','Korean','韩国'],nn_VN:['เวียดนาม','Vietnamese','越南'],
+sigTitle:['สัญญาณอื่น','Other signals','其他信号'],sg1:['ยืมอุปกรณ์จากไกด์','Borrowed gear from guide','向导游借用品'],sg2:['รูปถูกตีกลับ','Photos sent back','照片被退回'],sg3:['ไกด์ใช้ตรวจ / รอบ','Guide review time / round','导游每轮审核用时'],sg3v:['12 วิ','12 s','12 秒'],sg4:['สำเร็จเพิ่มเมื่อมี Leaderboard','Extra success with leaderboard','有排行榜时完成率提升'],sg5:['ปิดการแสดงชื่อ','Hid their name','隐藏名字'],
+d3note:['ใช้เพื่อ "ปรับภารกิจให้เหมาะกับแต่ละกลุ่ม" ไม่ใช่ตัดสินบุคคล · แสดงเฉพาะกลุ่มที่มี ≥ 30 คน · ข้อมูลรวม ไม่ระบุตัวตน (PDPA)','Used to tailor missions to each group, not to judge individuals · shown only for groups of ≥ 30 · aggregated, anonymous (PDPA)','用于“为不同群体调整任务”，而非评判个人 · 仅显示 ≥ 30 人的群体 · 汇总匿名数据（PDPA）'],
+hmTitle:['อัตราทำภารกิจสำเร็จ: สัญชาติ × ภารกิจ','Mission success: nationality × mission','任务完成率：国籍 × 任务'],hmNat:['สัญชาติ','Nationality','国籍'],hmAll:['รวม','All','总'],hmW:['น้ำ','Water','水'],hmF:['ข้าว','Meal','餐'],hmB:['ถุง','Bag','袋'],hmS:['หลอด','Straw','吸管'],hmSo:['แยก','Sort','分类'],hmT:['Top 3','Top 3','前三'],hmNote:['Top 3 = สัดส่วนของสัญชาตินั้นที่ติดอันดับ Top 3 ใน Leaderboard ของทริป','Top 3 = share of that nationality ranking in a trip’s Top 3','前三 = 该国籍游客进入行程排行榜前三的比例'],
+insTitle:['Insight → ข้อเสนอพัฒนา','Insight → proposals','洞察 → 改进建议'],
+i1t:['เกาหลี · ทำได้ดีทุกภารกิจ','Korea · strong on every mission','韩国 · 各项任务表现出色'],i1d:['ติด Top 3 บ่อยที่สุด (41%) → ใช้เป็นกลุ่มต้นแบบ ทดลองภารกิจใหม่กับทริปที่มีลูกทัวร์เกาหลีก่อน','Most often in the Top 3 (41%) → use as a pilot group: test new missions on trips with Korean tourists first','最常进入前三（41%）→ 作为试点群体，先在有韩国游客的行程中测试新任务'],
+i2t:['เวียดนาม · "ไม่ใช้หลอด" ต่ำ (22%)','Vietnam · “no straw” is low (22%)','越南 · “不用吸管”偏低（22%）'],i2d:['แต่ "แยกขยะ" สูง (81%) → ปรับภารกิจหลอดเป็น "ใช้หลอดไม้ไผ่จากชุมชน" แทนการห้าม และสอบถามความต้องการเพิ่ม','But “sorting” is high (81%) → change the straw mission to “use a community bamboo straw” instead of banning, and ask what they need','但“分类”较高（81%）→ 把吸管任务改为“使用社区竹吸管”而不是禁止，并进一步了解需求'],
+i3t:['จีน · "ถุง" ค่อนข้างต่ำ (70%)','China · “bag” is fairly low (70%)','中国 · “袋子”偏低（70%）'],i3d:['เหตุผลหลัก "ไม่รู้ว่ามีตะกร้าให้ยืม" → เพิ่มคำอธิบายภาษาจีนในการ์ดภารกิจ','Main reason “didn’t know baskets can be borrowed” → add Chinese explanations on the mission card','主要原因“不知道可以借篮子”→ 在任务卡上增加中文说明'],
+};
+
+/* Chiang Mai Eco Journey — Figma "User Flow v2" · mobile web app prototype */
+let L=0;const LN=['ไทย','EN','中文'],HT=['th','en','zh-Hans'];
+const t=k=>{const v=T[k];if(!v){console.warn('i18n?',k);return k}return v[L]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const NM={nid:['นิด','Nid','妮'],anna:['Anna','Anna','安娜'],kenji:['Kenji','Kenji','健二'],boss:['บอส','Boss','阿博'],mia:['Mia','Mia','米娅'],fon:['ฝน','Fon','小雨'],ta:['ต้า','Ta','阿达'],leo:['Leo','Leo','雷欧'],p8:['ปุ๊','Pu','小布']};
+const NAT={anna:'DE',kenji:'JP',boss:'TH',mia:'US',fon:'TH',ta:'TH',leo:'UK',p8:'CN'};
+const MTH=[['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'],['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']];
+function fd(iso,yr=true){const[y,m,d]=iso.split('-').map(Number);if(L==0)return`${d} ${MTH[0][m-1]}${yr?' '+(y+543):''}`;if(L==1)return`${d} ${MTH[1][m-1]}${yr?' '+y:''}`;return yr?`${y}年${m}月${d}日`:`${m}月${d}日`}
+const MK=['water','food','bag','straw','ret','sort'];
+const MP={water:20,food:30,bag:20,straw:10,ret:20,sort:5};
+const MT={water:'mWater',food:'mFood',bag:'mBag',straw:'mStraw',ret:'mRet',sort:'mSort'};
+const MG={water:'gWater',food:'gFood',bag:'gBag',straw:'gStraw',ret:'gRet',sort:'gSort'};
+const MD={water:'dWater',food:'dFood',bag:'dBag',straw:'dStraw',ret:'dRet',sort:'dSort'};
+const METH={food:[['f1','f1d'],['f2','f2d'],['f3','f3d']],water:[['w1','w1d'],['w2','w2d'],['w3','w3d']],bag:[['b1','b1d'],['b2','b2d'],['b3','b3d']],straw:[['s1m','s1d'],['s2m','s2d'],['s3m','s3d']],ret:[['r1','r1d'],['r2','r2d']]};
+const AV={water:'bottle',food:'box',bag:'bag',straw:'straw'};
+const AVT={food:'box1',water:'bottle1',bag:'bag1',straw:'straw1',ret:'ret1',sort:'sort1'};
+const EMO={food:'🍱',water:'🥤',bag:'🛍️',straw:'🧋',ret:'🎒',sort:'♻️'};
+const SHOPS=[{n:'shopTitle',r:'r1',pay:15,cost:60},{n:'shopTitle2',r:'r2',pay:12,cost:80},{n:'shopTitle3',r:'r3',pay:30,cost:150}];
+const OTHERS={anna:180,kenji:150,boss:140,mia:75,fon:60,ta:45,leo:40,p8:30};
+
+let S;
+function init(){S={
+ role:'guide',cur:{guide:'G1',tourist:'T0',shop:'S1',company:'D1'},
+ trip:{name:null,date:'2026-12-02',people:12,on:{water:1,food:1,bag:1,straw:1,ret:1,sort:1},created:false,started:false,closed:false,code:'ECO-4821'},
+ tt:[{id:1,k:'1',time:'09:00',m:['equip'],done:1,cx:0},{id:2,k:'2',time:'10:00',m:['water'],done:1,cx:0},{id:3,k:'3',time:'12:00',m:['food','sort'],done:0,cx:0},{id:4,k:'4',time:'14:00',m:['bag','straw'],done:0,cx:0},{id:5,k:'5',time:'15:30',m:['ret'],done:0,cx:0}],
+ draft:null,msg:null,updated:false,
+ eq:{cup:{kit:12,out:5,ret:0,lost:0,on:1},bag:{kit:12,out:3,ret:0,lost:0,on:1}},
+ g:{gear:1,review:1,sort:0},
+ q:[{id:'anna',who:'anna',m:'food',st:'ok'},{id:'kenji',who:'kenji',m:'sort',st:'ok'},{id:'boss',who:'boss',m:'food',st:'rj',reason:'rv1'},{id:'mia',who:'mia',m:'sort',st:'ok'},{id:'fon',who:'fon',m:'food',st:'ok'},{id:'ta',who:'ta',m:'sort',st:'ok'},{id:'leo',who:'leo',m:'food',st:'ok'}],
+ t:{joined:false,name:null,nat:'TH',pdpa:true,picked:{water:1,food:1,bag:1,straw:0,ret:1,sort:1},borrowed:false,ready:50,pending:0,sortReady:0,avoided:{bottle:1,box:0,bag:1,straw:0},group:62,stamps:2,subs:{},sortUsed:0,showName:true,coupons:[],tq:[],member:false,signed:false},
+ trips:[{id:'a',n:'trip1',d:[2026,11,28],p:12,pct:84},{id:'b',n:'trip2',d:[2026,11,25],p:8,pct:76}],
+ closedLive:null,used:0,shop:0,
+ dtab:0,qfilter:'all'};
+ U={}}
+let U={};let params={};
+
+/* ---------- helpers ---------- */
+const tname=()=>S.trip.name??t('tripName');
+const myName=()=>S.t.name||NM.nid[L];
+const nowIdx=()=>S.tt.findIndex(s=>!s.done&&!s.cx);
+const slotN=s=>t('sl'+s.k),slotL=s=>t('sl'+s.k+'L');
+const shortM=s=>s.m.length?s.m.map(m=>t('sh_'+m)).join(' · '):'—';
+const held=e=>e.out-e.ret,back=e=>e.kit-held(e);
+const pctRet=()=>Math.round((back(S.eq.cup)+back(S.eq.bag))/(S.eq.cup.kit+S.eq.bag.kit)*100);
+const gPts=()=>(S.g.gear?20:0)+(S.g.review?30:0)+(S.g.sort?30:0)+(pctRet()>=90?40:0);
+const finalPct=()=>Math.max(84,S.t.group);
+function board(){const a=Object.entries(OTHERS).map(([id,p])=>({id,name:NM[id][L],pts:p}));a.push({id:'me',name:S.t.showName?myName():t('hiddenName'),pts:S.t.ready-S.t.sortReady,me:1});a.sort((x,y)=>y.pts-x.pts||(x.me?1:-1));return a}
+const rank=()=>board().findIndex(x=>x.me)+1;
+const avoidedN=()=>Object.values(S.t.avoided).reduce((a,b)=>a+b,0);
+const activeMissions=()=>MK.filter(k=>S.trip.on[k]);
+const maxPts=()=>MK.filter(k=>S.trip.on[k]&&S.t.picked[k]).reduce((a,k)=>a+MP[k],0);
+const pendQ=()=>S.q.length;
+
+function qrSvg(seed,N=25){let x=0;for(const c of seed)x=(x*31+c.charCodeAt(0))>>>0;x=x||1;const r=()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296};
+ const g=Array.from({length:N},()=>Array.from({length:N},()=>r()>.52?1:0));
+ const fin=(ox,oy)=>{for(let i=-1;i<8;i++)for(let j=-1;j<8;j++){const X=ox+i,Y=oy+j;if(X<0||Y<0||X>=N||Y>=N)continue;const edge=i<0||j<0||i>6||j>6;g[Y][X]=edge?0:(i==0||j==0||i==6||j==6||(i>=2&&i<=4&&j>=2&&j<=4))?1:0}};
+ fin(0,0);fin(N-7,0);fin(0,N-7);let p='';for(let y=0;y<N;y++)for(let X=0;X<N;X++)if(g[y][X])p+=`M${X} ${y}h1v1h-1z`;
+ return`<svg viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges"><path d="${p}" fill="#212624"/></svg>`}
+
+/* ---------- shell ---------- */
+function shell(){document.documentElement.lang=HT[L];$('#app').innerHTML=`<div class="device"><div class="phone" id="phone"><div class="util" id="util"></div><div id="scrwrap"><div id="scr"></div></div></div></div>`;utilbar()}
+function utilbar(){const n=S.t.tq.length+(S.q.length&&S.role!=='guide'?0:0);$('#util').innerHTML=`<span class="time">9:41</span><div class="ctl"><div class="lang" role="group" aria-label="language">${LN.map((x,i)=>`<button data-a="lang" data-i="${i}" aria-pressed="${i==L}">${x}</button>`).join('')}</div><button class="demo" data-a="demo" aria-label="${esc(t('demoTitle'))}">☰${(S.t.tq.length||0)?'<span class="dot"></span>':''}</button></div>`}
+const P=(body,foot='',nav='')=>`<div class="body" id="bd">${body}</div>${foot?`<div class="foot">${foot}</div>`:''}${nav}`;
+const B=(txt,a,at='',cls='')=>`<button class="btn ${cls}" data-a="${a}" ${at}>${txt}</button>`;
+const hrow=(title,to,right='')=>`<div class="hrow">${to?`<button class="bk" data-a="go" data-to="${to}" aria-label="${esc(t('back'))}">‹</button>`:''}<h2>${title}</h2>${right}</div>`;
+const cbx=(on)=>`<span class="cb ${on?'on':''}">${on?'✓':''}</span>`;
+
+/* ---------- screen registry ---------- */
+const SC={};
+const LANE={G1:'guide',G2:'guide',GP:'guide',G3:'guide',G4:'guide',G5:'guide',G6:'guide',G6b:'guide',G7:'guide',G8:'guide',T0:'tourist',T1:'tourist',T2:'tourist',T3:'tourist',T3b:'tourist',T4:'tourist',T5:'tourist',T6:'tourist',T7:'tourist',T8:'tourist',T9:'tourist',A1:'tourist',A2:'tourist',S1:'shop',D1:'company',D2:'company',D3:'company'};
+const NAMES={G1:'Login',G2:'ทริปของฉัน',G3:'สร้างห้อง · ข้อมูล',G4:'สร้างห้อง · ตาราง',G5:'QR & ผู้เข้าร่วม',G6:'ระหว่างทริป',G6b:'แก้ไขตาราง',G7:'ตรวจรูป',G8:'ปิดทริป',T0:'เลือกวิธีเข้า',T1:'เข้าห้อง',T2:'เลือกภารกิจ',T3:'หน้าทริป',T3b:'ตารางเวลา',T4:'การ์ดภารกิจ',T5:'แยกขยะ',T6:'ผลตอบกลับ',T7:'Leaderboard',T8:'แต้ม & คูปอง',T9:'สรุปทริป',A1:'AI กล้อง',A2:'ผล AI',S1:'ร้านสแกนคูปอง',D1:'ผลลดขยะ',D2:'พฤติกรรม',D3:'Insight'};
+NAMES.T3c='แจ้งเตือนตาราง';
+const GN=['G1','G2','G3','G4','G5','G6','G6b','G7','G8'],TN=['T0','T1','T2','T3','T3b','T3c','T4','T5','T6','T7','T8','T9'],SN=['S1','D1','D2','D3'],AN=['A1','A2'];
+
+function render(opt={}){const id=S.cur[S.role];const wrap=$('#scr');const bd=$('#bd');const sc=bd&&opt.keep!==false?bd.scrollTop:0;
+ $('#phone').classList.toggle('dark',id==='A1');
+ wrap.innerHTML=SC[id]();const nb=$('#bd');if(nb&&opt.keep!==false)nb.scrollTop=sc;mount(id)}
+let busy=false;
+function fade(fn,dur=140){const el=$('#scr');if(busy){fn();return}busy=true;const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const a=el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-3px)'}],{duration:rm?0:dur,easing:'ease-in',fill:'forwards'});
+ a.finished.then(()=>{fn();const el2=$('#scr');a.cancel();el2.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:rm?0:260,easing:'cubic-bezier(.2,.8,.2,1)'});busy=false}).catch(()=>{busy=false;fn()})}
+function go(id,p={},o={}){params=p;S.cur[LANE[id]||S.role]=id;if(LANE[id]&&LANE[id]!==S.role&&!o.stay){S.role=LANE[id]}
+ closeSheet(true);fade(()=>{render({keep:false});U.u=0;afterGo()})}
+function afterGo(){utilbar();if(S.role==='tourist')setTimeout(checkTQ,120)}
+function setRole(r,to){if(to){go(to);return}S.role=r;closeSheet(true);fade(()=>{render({keep:false});utilbar();checkTQ()})}
+function mount(id){requestAnimationFrame(()=>{setTimeout(()=>{$$('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%')},30);$$('[data-count]').forEach(e=>{const to=+e.dataset.count,pre=e.dataset.pre||'',suf=e.dataset.suf||'';const t0=performance.now();const step=n=>{const k=Math.min(1,(n-t0)/800),v=Math.round(to*(1-Math.pow(1-k,3)));e.textContent=pre+v+suf;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})});
+ if(id==='A1')aiMount()}
+
+/* ---------- toast & sheets ---------- */
+let toastT;
+function toast(msg,act){clearTimeout(toastT);$('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.innerHTML=`<span>${esc(msg)}</span>${act?`<button data-a="toastAct">${esc(act.label)}</button>`:''}`;d._act=act;$('#phone').appendChild(d);toastT=setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),260)},act?5200:2600)}
+function sheet(html,id){closeSheet(true);$('.toast')?.remove();const w=document.createElement('div');w.className='sheetwrap';w.dataset.id=id||'';w.innerHTML=`<div class="sbg" data-a="closeSheet"></div><div class="sheet">${html}</div>`;$('#phone').appendChild(w)}
+function closeSheet(now){const w=$('.sheetwrap');if(!w)return;if(now){w.remove();return}w.classList.add('out');setTimeout(()=>w.remove(),210)}
+function sheetOpen(id){return $('.sheetwrap')?.dataset.id===id}
+
+/* ---------- cross-lane queue for tourist ---------- */
+function checkTQ(){if(S.role!=='tourist'||!S.t.joined||!S.t.tq.length||$('.sheetwrap'))return;if(['T0','T1','T2','T6'].includes(S.cur.tourist))return;const it=S.t.tq.shift();utilbar();
+ if(it.type==='ok'){params={it};S.cur.tourist='T6';fade(()=>{render({keep:false})})}
+ else if(it.type==='rej'){sheet(`<div class="crow" style="margin-bottom:12px"><div class="ico i-straw" style="background:var(--osoft);color:var(--oink);font-size:22px">!</div><div class="grow"><div class="b" style="font-size:17px">${t('rejTitle')}</div><div class="m fa" style="font-size:12.5px">${t(MT[it.key])}</div></div></div><div class="card"><div class="b">${t(it.reason||'rv1')}</div></div>${B(t('retakeBtn'),'retakeRej',`data-k="${it.key}"`)}<div style="height:10px"></div>${B(t('gotIt'),'closeSheet','','out')}`,'rej')}
+ else if(it.type==='sched'){showSched(it)}
+ else if(it.type==='closed'){S.cur.tourist='T9';fade(()=>render({keep:false}))}}
+function showSched(it){const rows=it.diff.map(d=>d.cx?`<div class="crow" style="min-height:40px"><span class="grow">${esc(slotN(d.s))}</span><span class="pill o">${t('cancelled')}</span></div>`:d.rest?`<div class="crow" style="min-height:40px"><span class="grow">${esc(slotN(d.s))}</span><span class="pill gr">${t('restore')}</span></div>`:`<div class="crow" style="min-height:40px"><span class="grow">${esc(slotN(d.s))}</span><span class="pill o">${d.from} → ${d.to}</span></div>`).join('');
+ const ms=it.diff.filter(d=>!d.cx&&!d.rest&&d.s.m.some(m=>MP[m])).map(d=>d.s.m.find(m=>MP[m]));
+ const mrows=ms.length?`<div class="crow" style="min-height:40px"><span class="grow">${t('mission')} "${t('pl_'+ms[0])}"</span><span class="pill gr">${t('moved')}</span></div>`:'';
+ sheet(`<div class="crow" style="margin-bottom:12px"><div class="ico" style="background:var(--osoft);color:var(--oink);font-size:22px">!</div><div class="grow"><div class="b" style="font-size:17px">${t('updTitle')}</div><div class="m fa" style="font-size:12.5px">${t('justNow')}</div></div></div>${it.msg?`<div class="card" style="font-size:13.5px">"${esc(it.msg)}"</div>`:''}<div class="b" style="margin:6px 0 4px">${t('changed')}</div>${rows}${mrows}<div style="height:12px"></div>${B(t('seeNew'),'seeNew')}<div style="height:10px"></div>${B(t('gotIt'),'closeSheet','','out')}`,'sched')}
+
+/* ================= GUIDE ================= */
+const logoBox=(sm)=>`<div class="logo ${sm?'sm':''}">${t('logo')}</div>`;
+SC.G1=()=>P(`<div style="padding-top:34px">${logoBox()}<h1 class="cen">${t('plat')}</h1><p class="sub cen" style="margin-bottom:26px">${t('g1sub')}</p><div class="lbl" style="margin-top:0">${t('email')}</div><input class="in" id="em" value="guide.ton@tourco.com" autocomplete="off"><div class="lbl">${t('password')}</div><input class="in" type="password" value="12345678"><button class="link" data-a="forgot" style="margin-top:8px">${t('forgot')}</button></div>`,`${B(t('login'),'go','data-to="G2"')}<p class="fnote">${t('g1note')}</p>`);
+
+SC.G2=()=>{const live=S.trip.created&&!S.trip.closed;
+ const cards=(live?`<div class="card" data-a="go" data-to="${S.trip.started?'G6':'G5'}"><div class="crow"><div class="grow"><div class="t" style="font-size:15px">${esc(tname())}</div></div><span class="pill ${S.trip.started?'':'o'}">${S.trip.started?t('live'):t('openRoom')}</span></div><div class="m" style="margin-top:6px">${fd(S.trip.date,false)} · ${S.trip.people} ${t('people')}</div></div>`:'')+
+ S.trips.map(x=>`<div class="card" data-a="toast" data-k="closedMsg"><div class="crow"><div class="grow t" style="font-size:15px">${t(x.n)}</div><span class="mu" style="font-size:13px">${t('closed')}</span></div><div class="m" style="margin-top:6px">${fd(x.d[0]+'-'+String(x.d[1]).padStart(2,'0')+'-'+String(x.d[2]).padStart(2,'0'),false)} · ${x.p} ${t('people')} · ${t('okPct')} ${x.pct}%</div></div>`).join('');
+ return P(`<h1 style="margin-bottom:12px;font-size:24px">${t('helloG')}</h1>${B(t('newTrip'),'newTrip')}<div class="sec"><b style="font-size:15px">${t('recent')}</b><a class="g" data-a="toast" data-k="closedMsg" style="padding:6px 0">${t('seeAll')}</a></div>${cards}`,'',gnav('trip'))};
+function gnav(on){const n=S.trip.started?pendQ():0;return`<div class="nav n3">${[['trip',t('navTrip'),S.trip.started&&!S.trip.closed?'G6':'G2'],['review',t('navReview'),'G7'],['profile',t('navProfile'),'GP']].map(([k,l,to])=>`<button data-a="go" data-to="${to}" ${on==k?'aria-current="page"':''}>${l}${k==='review'&&n?`<span class="bd">${n}</span>`:''}</button>`).join('')}</div>`}
+SC.GP=()=>P(`<h1>${t('profile')}</h1><div class="card" style="margin-top:12px"><div class="crow">${logoBox(1)}<div><div class="t">${t('guideName')}</div><div class="m">guide.ton@tourco.com</div><div class="m">${t('pfCompany')}</div></div></div></div><div class="lbl">${t('pfLang')}</div><div class="chips">${LN.map((x,i)=>`<button class="chip ${i==L?'on':''}" data-a="lang" data-i="${i}">${x}</button>`).join('')}</div><div style="height:22px"></div>${B(t('logout'),'go','data-to="G1"','out')}`,'',gnav('profile'));
+
+const steps=(n)=>`<div class="step"><span class="${n==1?'on':'on'}" ${n==2?'data-a="go" data-to="G3" style="cursor:pointer"':''}>${t('s1')}</span><span class="${n==2?'on':''}">${t('s2')}</span></div>`;
+SC.G3=()=>{const cnt=MK.filter(k=>S.trip.on[k]).length;
+ return P(`${hrow(t('createRoom'),'G2')}<div class="step"><span class="on">${t('s1')}</span><span>${t('s2')}</span></div><div class="lbl" style="margin-top:0">${t('tName')}</div><input class="in" data-in="tripName" value="${esc(tname())}"><div class="two" style="margin-top:12px"><div><div class="lbl" style="margin-top:0">${t('tDate')}</div><div class="fld"><div class="in">${fd(S.trip.date)}</div><input type="date" data-ch="date" value="${S.trip.date}"></div></div><div><div class="lbl" style="margin-top:0">${t('tPeople')}</div><div class="fld"><input class="in" type="number" min="1" max="60" inputmode="numeric" data-in="people" value="${S.trip.people}"></div></div></div>
+ <div class="sec"><b>${t('gMissions')}</b><span class="g">${t('picked')} ${cnt}/6</span></div>${MK.map(k=>`<div class="mrow" data-a="gMission" data-k="${k}" style="cursor:pointer">${cbx(S.trip.on[k])}<span class="nm">${t(MG[k])}</span><span class="pt">${MP[k]} P</span></div>`).join('')}
+ <div class="card bs" style="margin-top:12px"><div class="t" style="font-size:13px">${t('gAuto')}</div><div style="font-size:13px;color:var(--ink);margin-top:4px">${t('gAutoTxt')}</div></div>`,B(t('nextTT'),'go','data-to="G4"'))};
+
+SC.G4=()=>P(`${hrow(t('createRoom'),'G2')}<div class="step"><span class="on" data-a="go" data-to="G3">${t('s1')}</span><span class="on">${t('s2')}</span></div><p class="sub">${t('ttHint')}</p>${S.tt.map(s=>`<div class="srow" data-a="slotMenu" data-id="${s.id}" data-mode="g4"><span class="tm mono">${s.time}</span><div class="grow"><div class="nm">${esc(s.k==='1'?slotL(s):slotL(s))}</div><div class="mt">${t('mission')}: ${shortM(s)}</div></div><span class="kebab" style="display:grid;place-items:center">⋮</span></div>`).join('')}<button class="add" data-a="addSlot" data-mode="g4">${t('addSlot')}</button>`,`${B(t('createGetQR'),'createRoom')}${B(t('goBack'),'go','data-to="G3"','out')}`);
+
+SC.G5=()=>{const n=8+(S.t.joined?1:0),names=[...Object.keys(OTHERS).slice(0,4).map(id=>`${NM[id][L]} · ${NAT[id]}`)];if(S.t.joined)names.unshift(`${esc(myName())} · ${S.t.nat}`);const shown=names.slice(0,6);
+ return P(`${hrow(esc(tname()),'G2')}<div class="qr" data-a="scanSim" aria-label="QR">${qrSvg(S.trip.code)}</div><div class="cen"><b style="font-size:15px">${t('roomCode')} ${S.trip.code}</b><p class="fnote" style="margin-top:4px">${t('scanHint')}</p><p class="fnote g" style="margin-top:4px">${t('simScan')}</p></div>
+ <div class="card" style="margin-top:14px"><div class="crow"><b class="grow">${t('joined')}</b><b class="g">${n} / ${S.trip.people} ${t('people')}</b></div><div class="bar"><i data-w="${Math.round(n/S.trip.people*100)}"></i></div><div class="ppl">${shown.map(x=>`<span>${x}</span>`).join('')}<span>+${Math.max(0,n-shown.length)}</span></div></div>
+ <div class="card bs"><div class="crow"><b class="grow" style="font-size:13px">${t('gGearTitle')}</b><span class="pill gr" style="background:#fff;color:var(--muted)">${t('gScore')}</span></div>${[['cup','cup'],['bag','bagE']].map(([k,l])=>`<div class="mrow" data-a="eqToggle" data-k="${k}" style="color:var(--ink);min-height:38px">${cbx(S.eq[k].on)}<span class="nm" style="font-size:13.5px">${t(l)}</span><b>${S.eq[k].kit} ${t('piece')}</b></div>`).join('')}</div>`,B(t('startTrip'),'startTrip'))};
+
+function eqCard(k,l,full){const e=S.eq[k];return`<div class="card"><div class="t" style="font-size:14px">${t(l)}</div><div class="m">${t('borrow')} ${e.out} · ${t('ret')} ${e.ret}</div>${full?'':`<div class="eq-b" style="display:flex;gap:8px;margin-top:6px"><button class="sm2" data-a="lend" data-k="${k}" data-hold="1">${t('plusBorrow')}</button><button class="sm2 n" data-a="retn" data-k="${k}" data-hold="1">${t('plusRet')}</button></div>`}</div>`}
+SC.G6=()=>{const i=nowIdx(),s=S.tt[i];const n=pendQ();const checks=[['gear',t('gm_gear'),S.g.gear],['review',t('gm_review'),S.g.review],['sort',t('gm_sort'),S.g.sort],['ret',t('gm_ret'),pctRet()>=90]];const done=checks.filter(c=>c[2]).length;
+ return P(`${hrow(esc(tname()),'',`<span class="pill">${t('live')}</span>`)}
+ <div class="card gs">${s?`<div class="g b" style="font-size:12.5px">${t('nowAt')} · ${s.time}</div><div class="b" style="font-size:17px;margin:2px 0 4px">${esc(slotL(s))}</div><div class="m">${t('opened')} ${s.m.filter(m=>MP[m]&&S.trip.on[m]).map(m=>t(MG[m])).join(' · ')||'—'}</div>`:`<div class="b g">${t('allDone')}</div>`}<div class="crow" style="margin-top:6px"><button class="link" data-a="go" data-to="G6b" style="padding:2px 0">${t('editTT')}</button><span class="grow"></span>${s?`<button class="link" data-a="adv" style="padding:2px 0">${t('nextStop')}</button>`:''}</div></div>
+ <div class="card os" data-a="go" data-to="G7"><div class="crow"><b class="o grow" style="font-size:14px">${n?`${t('photosWait')} ${n} ${t('photosUnit')}`:t('noPhotos')}</b><b class="o" style="font-size:13px">${t('reviewLater')}</b></div></div>
+ <div class="sec"><b>${t('lent')}</b><span></span></div><div class="eq">${eqCard('cup','cup')}${eqCard('bag','bagE')}</div>
+ <div class="sec"><b>${t('gMiss')}</b><span class="g">${done}/4</span></div>${checks.map(([k,l,on])=>`<div class="mrow" ${k==='ret'?'':`data-a="gcheck" data-k="${k}"`} style="min-height:38px">${cbx(on)}<span class="nm" style="font-size:14px">${l}</span></div>`).join('')}`,'',gnav('trip'))};
+
+SC.G6b=()=>{if(!S.draft)S.draft=JSON.parse(JSON.stringify(S.tt));const pub=Object.fromEntries(S.tt.map(s=>[s.id,s]));
+ const rows=S.draft.map((s,i)=>{const ch=pub[s.id]&&pub[s.id].time!==s.time&&!s.cx;const cls=s.cx?'cx':ch?'ed':'w';const sub=s.cx?t('cancelRain'):ch?`${t('was')} ${pub[s.id].time}`:shortM(s);
+  const act=s.cx?`<button class="pill gr" data-a="slotRestore" data-id="${s.id}" style="border:0;height:32px">${t('restore')}</button>`:s.done?`<button class="pill gr" data-a="slotMenu" data-id="${s.id}" data-mode="g6b" style="border:0;height:32px">${t('passed')}</button>`:`<button class="kebab" data-a="slotMenu" data-id="${s.id}" data-mode="g6b" style="color:var(--green);font-size:17px">✎</button>`;
+  return`<div class="srow ${cls}" data-i="${i}"><span class="hd" data-drag="${i}">⋮⋮</span><span class="tm mono" style="${cls==='w'?'':''}">${s.time}</span><div class="grow"><div class="nm">${esc(slotL(s))}</div><div class="mt">${esc(sub)}</div></div>${act}</div>`}).join('');
+ return P(`${hrow(t('editTitle'),'')}<div class="card bs" style="font-size:12.5px;padding:10px 14px">${t('editHint')}</div><div id="rows">${rows}</div><button class="add" data-a="addSlot" data-mode="g6b">${t('addSlot')}</button><div class="lbl" style="margin-top:4px">${t('msgLbl')}</div><input class="in" data-in="msg" value="${esc(S.msg??t('rainMsg'))}">`,`${B(`${t('sendNew')} (${S.trip.people} ${t('people')})`,'sendTT')}${B(t('cancel'),'cancelTT','','out')}`)};
+
+function tileHtml(i){const nm=NM[i.who]?NM[i.who][L]:myName();const rj=i.st==='rj';return`<div><button class="tile ${rj?'rj':''}" data-a="tileTap" data-id="${i.id}" style="${i.photo&&i.photo!=='sample'?'':''}">${i.photo&&i.photo!=='sample'?`<img src="${i.photo}" alt="">`:i.photo==='sample'?`<span style="font-size:30px;position:relative">${EMO[i.m]}</span>`:`<span style="position:relative">${t('photo')}</span>`}<span class="pl">${rj?t('rej'):t('pass')}</span></button><div class="cap">${esc(nm)} · ${t('pl_'+i.m)}</div></div>`}
+SC.G7=()=>{const f=S.qfilter;const list=S.q.filter(i=>f==='all'||(f==='food'?i.m!=='sort':i.m==='sort'));const nf=S.q.filter(i=>i.m!=='sort').length,ns=S.q.filter(i=>i.m==='sort').length;const ok=S.q.filter(i=>i.st==='ok').length,rj=S.q.length-ok;const rjs=S.q.filter(i=>i.st==='rj');
+ return P(`${hrow(t('reviewTitle'),S.trip.started?'G6':'G2')}<div class="chips" style="margin-bottom:10px">${[['all',t('fAll'),S.q.length],['food',t('fFood'),nf],['sort',t('fSort'),ns]].map(([k,l,n])=>`<button class="chip ${f==k?'on':''}" data-a="qf" data-k="${k}">${l} ${n}</button>`).join('')}</div><p class="sub" style="margin-bottom:10px">${t('approvedAll')}</p>${list.length?`<div class="grid3">${list.map(tileHtml).join('')}</div>`:`<div class="card cen fa" style="padding:30px">${t('noPhotos')}</div>`}${rjs.map(i=>`<div class="card" style="background:var(--rsoft);color:var(--red);font-size:13px">${esc(NM[i.who]?NM[i.who][L]:myName())} · ${t('rejected')}: "${t(i.reason||'rv1')}"</div>`).join('')}`,B(`${t('confirmN')} ${ok} ${t('passN')} · ${rj} ${t('rejN')}`,'confirmReview',S.q.length?'':'disabled'),gnav('review'))};
+
+function retRow(k,l){const e=S.eq[k],p=Math.round(back(e)/e.kit*100);return`<div style="margin-bottom:12px"><div class="crow"><span class="grow" style="font-size:14px">${t(l)}</span><b class="g">${back(e)} / ${e.kit}</b></div><div class="bar" style="margin-top:6px"><i data-w="${p}"></i></div>${held(e)>e.lost?`<button class="sm2" data-a="retn" data-k="${k}" data-hold="1" style="margin-top:6px">${t('plusRet')}</button>`:''}${e.lost?`<span class="pill o" style="margin-left:6px">${t('lost')} ${e.lost}</span>`:''}</div>`}
+SC.G8=()=>{const r=pctRet();const checks=[[t('gm_gear'),S.g.gear],[t('gm_review'),S.g.review],[t('gm_sort'),S.g.sort],[t('gm_ret90'),r>=90]];const d=checks.filter(c=>c[1]).length;
+ return P(`${hrow(t('closeTrip'),'G6')}<div class="sec" style="margin-top:4px"><b>${t('checkRet')}</b><span></span></div><div class="card">${retRow('cup','cup')}${retRow('bag','bagE')}<button class="link" data-a="lostMenu" style="color:var(--orange)">${t('reportLost')}</button></div>
+ <div class="sec"><b>${t('gMiss')}</b><span class="g">${d}/4</span></div><div class="card bs">${checks.map(([l,on])=>`<div class="mrow" style="color:var(--ink);min-height:36px">${cbx(on)}<span class="nm" style="font-size:14px">${l}</span></div>`).join('')}</div>
+ <div class="two"><div class="card gs"><div class="g b mono" style="font-size:26px" data-count="${finalPct()}" data-suf="%">0%</div><div class="m">${t('pctDone')}</div></div><div class="card gs"><div class="g b mono" style="font-size:26px" data-count="${gPts()}" data-pre="+">+0</div><div class="m">${t('guidePts')}</div></div></div>`,`${B(t('closeSend'),'closeTrip')}<p class="fnote">${t('offline')}</p>`)};
+
+/* ================= TOURIST ================= */
+SC.T0=()=>P(`<div style="padding-top:26px">${logoBox()}<h1 class="cen" style="font-size:21px">${t('plat')}</h1><p class="sub cen">${t('t0join')} ${esc(tname())}</p>
+<div class="card gs" style="border:2px solid var(--green);margin-top:18px"><div class="crow" style="margin-bottom:4px"><b class="grow g" style="font-size:16px">${t('guestTitle')}</b><span class="g" style="font-size:12.5px;font-weight:600">${t('recommend')}</span></div><p class="m" style="margin-bottom:12px">${t('guestTxt')}</p>${B(t('startNow'),'go','data-to="T1"')}</div>
+<div class="crow fa" style="margin:6px 0;font-size:12.5px"><hr style="flex:1;border:0;border-top:1px solid var(--line)">${t('or')}<hr style="flex:1;border:0;border-top:1px solid var(--line)"></div>
+<div class="card wl"><b>${t('haveAcc')}</b><p class="m" style="margin:2px 0 10px">${t('haveAccTxt')}</p>${[['byGoogle','Google'],['byLine','LINE'],['byEmail','email']].map(([k,w])=>`<button class="btn out" data-a="loginAs" data-w="${w}" style="margin-bottom:8px;min-height:46px;font-size:14.5px">${t(k)}</button>`).join('')}</div></div>`,`<p class="fnote">${t('noAcc')}</p>`);
+
+SC.T1=()=>P(`<div class="crow" style="margin:2px 0 10px">${logoBox(1)}</div><h1 style="font-size:23px;margin-bottom:12px">${t('t1tag')}</h1><div class="card gs"><div class="m">${t('joining')}</div><div class="b" style="font-size:18px">${esc(tname())}</div><div class="m g" style="font-weight:600">${t('guideName')} · ${fd(S.trip.date,false)} · 09:00–15:30</div></div>
+<div class="lbl" style="margin-top:6px">${t('nick')}</div><input class="in" data-in="nick" placeholder="${esc(t('nickPh'))}" value="${esc(S.t.name||'')}" maxlength="16"><div class="lbl">${t('nat')}</div><div class="fld"><select class="in" data-ch="nat" style="appearance:none;background:#fff">${['TH','JP','CN','KR','DE','US','VN','FR','UK','XX'].map(c=>`<option value="${c}" ${S.t.nat==c?'selected':''}>${t('n_'+c)}</option>`).join('')}</select><span style="position:absolute;right:16px;top:14px;pointer-events:none;color:var(--muted);font-size:12px">▾</span></div>
+<div class="mrow" data-a="pdpaTog" style="margin-top:8px;align-items:flex-start;gap:10px">${cbx(S.t.pdpa)}<span style="font-size:12.5px;color:var(--muted);line-height:1.45">${t('pdpa')} · <a class="g b" data-a="pdpaRead" style="display:inline;padding:4px 0">${t('readMore')}</a></span></div>`,`${B(t('joinTrip'),'joinTrip',S.t.pdpa?'':'disabled')}<p class="fnote">${t('noApp')}</p>`);
+
+SC.T2=()=>{const ms=activeMissions();const n=ms.filter(k=>S.t.picked[k]).length;
+ return P(`${hrow(t('t2title'),'T1')}<p class="sub" style="margin:-4px 0 10px">${t('t2sub')}</p><button class="card bs" data-a="borrow" style="width:100%;text-align:left;font-weight:600;font-size:13px;border:0;padding:12px 14px">${S.t.borrowed?t('borrowed'):t('borrowBanner')}</button>${ms.map(k=>`<button class="mission ${S.t.picked[k]?'on':''}" data-a="pickM" data-k="${k}"><span class="ico i-${k}">${t('ic_'+k)}</span><span class="grow"><div class="ti">${t(MT[k])}</div><div class="de"><b style="color:var(--oink)">${MP[k]} P</b> · ${t(MD[k])}</div></span>${cbx(S.t.picked[k])}</button>`).join('')}`,`<div class="crow"><b style="font-size:13.5px" class="grow">${t('chooseN')} ${n} ${t('missionsUnit')}</b><b class="o">${t('maxP')} ${maxPts()} P</b></div>${B(t('toTrip'),'go','data-to="T3"')}`)};
+
+function tnav(on){return`<div class="nav n4">${[['T3',t('navTrip')],['T3b',t('navTT')],['T7',t('navRank')],['T8',t('navReward')]].map(([to,l])=>`<button data-a="go" data-to="${to}" ${on==to?'aria-current="page"':''}>${l}</button>`).join('')}</div>`}
+function availM(s){if(!s)return[];return s.m.filter(k=>MP[k]&&S.trip.on[k]&&S.t.picked[k]&&(k!=='ret'||S.t.borrowed)&&!(S.t.subs[k]&&S.t.subs[k].st==='ok')&&!(k==='sort'&&S.t.sortUsed>=2&&!S.t.subs.sort))}
+SC.T3=()=>{const i=nowIdx(),s=S.tt[i];const av=availM(s);const g=S.t.group;
+ const now=s?`<div class="card ol"><div class="crow" style="margin-bottom:8px"><b class="g grow" style="font-size:13.5px">${t('nowCard')} · ${s.time} ${esc(slotN(s))}</b>${av.length?`<span class="pill o">${av.length} ${t('nMissions')}</span>`:''}</div>${av.length?av.map(k=>{const sub=S.t.subs[k];return`<div class="mrow" data-a="openMission" data-k="${k}"><span class="ico i-${k}" style="min-width:38px;height:38px;font-size:11px">${t('ic_'+k)}</span><span class="nm" style="font-size:14px;line-height:1.3">${t(MT[k])}</span>${sub&&sub.st==='pending'?`<span class="pill o">${t('waiting')}</span>`:`<span class="pt">${MP[k]} P ›</span>`}</div>`}).join(''):`<p class="m">${t('noMissionHere')}</p>`}</div>`:`<div class="card ol cen"><b class="g">${t('allDone')}</b><div style="height:10px"></div>${B(t('seeSummary'),'go','data-to="T9"')}</div>`;
+ return P(`<div class="crow" style="margin:4px 0 12px"><h1 class="grow" style="margin:0;font-size:22px">${t('hello')}, ${esc(myName())}</h1><button class="pill gr" data-a="go" data-to="T7" style="border:0;height:30px">${t('rankTag')} #${rank()}</button></div>
+ <div class="stat3"><div class="card os"><div class="n o mono">${S.t.ready} P</div><div class="l">${t('ready')}</div></div><div class="card"><div class="n mu mono">+${S.t.pending} P</div><div class="l">${t('pendingL')}</div></div><div class="card gs"><div class="n g mono">${avoidedN()} ${t('pcs')}</div><div class="l">${t('avoided')}</div></div></div>
+ <div class="card"><div class="crow"><b class="grow" style="font-size:13.5px">${t('groupGoal')}</b><b class="g" style="font-size:13px">${g}% / 80%</b></div><div class="bar"><i data-w="${g}"></i></div><p class="m" style="margin-top:6px">${t('goalReward')}</p></div>${now}
+ <div class="sec"><b>${t('todayTT')}</b><span></span></div><div class="tl">${ttRows()}</div>`,'',tnav('T3'))};
+function ttRows(){const ni=nowIdx();return S.tt.map((s,i)=>{const c=s.cx?'cx':i==ni?'nw':(s.done||(ni>-1&&i<ni))?'dn':'';const d=c==='cx'?'✕':c==='nw'?'':c==='dn'?'✓':'';return`<div class="r ${c}"><span class="d">${d}</span><span class="tm mono">${s.time}</span><span>${esc(slotN(s))}</span></div>`}).join('')}
+
+SC.T3b=()=>{const ni=nowIdx();const rows=S.tt.map((s,i)=>{if(i===ni){const ms=s.m.filter(m=>MP[m]&&S.trip.on[m]);const pts=ms.reduce((a,m)=>a+MP[m],0);const mv=s.moved;return`<div class="card ol"><div class="crow"><b class="g grow">${s.time} · ${t('nowDot')}</b>${mv?`<span class="pill o">${t('movedFrom')} ${mv}</span>`:''}</div><div class="b" style="font-size:17px;margin:6px 0 2px">${esc(slotL(s))}</div><p class="m">${t('meet'+(T['meet'+s.k]?s.k:'x'))}</p><div class="crow" style="margin:8px 0;flex-wrap:wrap"><b style="font-size:13px">${t('missionsColon')}</b>${ms.map(m=>`<span class="ico i-${m}" style="min-width:34px;height:26px;border-radius:999px;font-size:11px">${t('ic_'+m)}</span>`).join('')}${pts?`<b class="o" style="font-size:13px">+${pts} P</b>`:''}</div>${T['tip'+s.k]&&T['tip'+s.k][L]?`<div class="card bs" style="font-size:12.5px;padding:10px 12px;margin-bottom:10px">${t('tip'+s.k)}</div>`:''}${B(t('seeMissionsHere'),'go','data-to="T3"')}</div>`}
+  const c=s.cx?'cx':(s.done||(ni>-1&&i<ni))?'dn':'';return`<div class="crow" style="min-height:44px;padding:0 4px"><span class="${c==='cx'?'o':c==='dn'?'fa':'mu'}" style="width:16px;font-weight:700">${c==='cx'?'✕':c==='dn'?'✓':'○'}</span><b class="mu mono" style="width:48px;${c==='cx'?'text-decoration:line-through':''}">${s.time}</b><span class="grow ${c?'fa':''}" style="${c==='cx'?'text-decoration:line-through':''}">${esc(slotN(s))}</span>${c==='cx'?`<span class="pill o">${t('cancelled')}</span>`:c==='dn'?`<span class="pill gr">${t('passed')}</span>`:''}</div>`}).join('');
+ return P(`<div class="crow" style="margin:4px 0 4px"><h1 class="grow" style="margin:0">${t('ttTitle')}</h1>${S.updated?`<span class="pill o">${t('updAt')}</span>`:''}</div><p class="sub">${esc(tname())} · ${t('guideName')}</p>${rows}`,'',tnav('T3b'))};
+
+function openMission(k){U={k,method:null,photo:null,bin:null};S.cur.tourist=k==='sort'?'T5':'T4';fade(()=>render({keep:false}))}
+SC.T4=()=>{const k=U.k||'food',s=S.tt[nowIdx()];const has=!!U.photo;const me=METH[k]||METH.food;
+ return P(`${hrow(t('t4title'),'T3')}<div class="crow" style="align-items:flex-start;margin-bottom:10px"><span class="ico i-${k}" style="min-width:60px;height:60px;font-size:13px;border-radius:14px">${t('ic_'+k)}</span><div class="grow"><div class="m">${s?s.time+' · '+esc(slotN(s)):''}</div><div class="b" style="font-size:18px;line-height:1.3">${t(MT[k])}</div></div></div><div class="chips"><span class="pill o">+${MP[k]} P</span><span class="pill">${AV[k]?t('pieceAvoid'):t('mRet')}</span></div>
+ <div class="lbl" style="font-size:15px;color:var(--ink);margin-top:16px">${t('anyWay')}</div>${me.map(([a,b],i)=>`<button class="opt ${U.method===i?'on':''}" data-a="method" data-i="${i}"><div class="t">${t(a)}</div><div class="m">${t(b)}</div></button>`).join('')}
+ <label class="photo tap ${has?'has':''}" style="cursor:pointer">${has?(U.photo==='sample'?`<span style="font-size:54px">${EMO[k]}</span>`:`<img src="${U.photo}" alt="">`)+`<span class="ok">${t('photoOk')}</span>`:`<span>📷 ${t('ph_'+k)}</span>`}<input type="file" accept="image/*" capture="environment" data-ch="photo" hidden></label><div class="crow"><p class="fnote grow" style="text-align:left">${t('photoRule')}</p><button class="link" data-a="samplePhoto">${t('sample')}</button></div>`,B(t('sendGuide'),'submitM',U.method!==null&&has?'':'disabled'))};
+
+SC.T5=()=>{const has=!!U.photo,used=S.t.sortUsed;const bins=[['y','binY','binYd','#FFEBA3','#8A6A00','#E0B400'],['g','binG','binGd','#E0F2E6','#1E6B3E','#2E7D4F'],['b','binB','binBd','#E3ECFF','#2F55C8','#3E78F2'],['r','binR','binRd','#FDE4E4','#B02525','#D93636']];
+ const s=S.tt[nowIdx()];
+ return P(`${hrow(t('t4title'),'T3')}<div class="crow" style="align-items:flex-start;margin-bottom:10px"><span class="ico i-sort" style="min-width:60px;height:60px;font-size:13px;border-radius:14px">${t('ic_sort')}</span><div class="grow"><div class="m">${t('afterLunch')}</div><div class="b" style="font-size:18px;line-height:1.3">${t('mSort')}</div></div></div><div class="chips"><span class="pill o">+5 P</span><span class="pill gr">${t('usedN')} ${used}/2</span></div>
+ <div class="lbl" style="font-size:15px;color:var(--ink);margin-top:16px">${t('bins')}</div>${bins.map(([c,a,b,bg,ink,bd])=>`<button class="opt" data-a="binPick" data-b="${c}" style="background:${bg}33;${U.bin===c?`border-color:${bd};background:${bg}`:''}"><div class="t" style="color:${ink}">${t(a)}</div><div class="m">${t(b)}</div></button>`).join('')}
+ <p class="m g" style="margin:2px 0 6px;font-weight:600">💡 ${t('pourTip')}</p><label class="photo tap ${has?'has':''}" style="cursor:pointer;min-height:120px">${has?(U.photo==='sample'?`<span style="font-size:48px">♻️</span>`:`<img src="${U.photo}" alt="">`)+`<span class="ok">${t('photoOk')}</span>`:`<span>📷 ${t('photoBin')}</span>`}<input type="file" accept="image/*" capture="environment" data-ch="photo" hidden></label><button class="link" data-a="samplePhoto">${t('sample')}</button>`,`${used>=2?`<p class="fnote o">${t('sortLimit')}</p>`:''}${B(t('sendGuide'),'submitM',U.bin&&has&&used<2?'':'disabled')}${B(t('aiScan'),'go','data-to="A1"','out'+(used>=2?' dis':''))}`)};
+
+SC.T6=()=>{const it=params.it||{pts:30,keys:['food'],rank0:6,rank1:4,s0:2,s1:3,g0:62,g1:71};const k=it.keys[0];const rest=Math.max(0,80-it.g1);
+ return P(`<div class="cen" style="padding-top:8px"><span class="pill">${t('guideApproved')}</span></div><div class="stamp"><div><svg width="46" height="46" viewBox="0 0 46 46" fill="none" stroke="#2E7D4F" stroke-width="2"><circle cx="23" cy="23" r="6"/>${[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="23" cy="9" rx="3.4" ry="7" transform="rotate(${a} 23 23)"/>`).join('')}</svg><div style="margin-top:4px;line-height:1.35">${t('stampOf')} "${esc(slotN(S.tt.find(s=>s.m.includes(k))||S.tt[2]))}"<br>${t('stampLanna')}</div></div></div><div class="bigp mono" data-count="${it.pts}" data-pre="+" data-suf=" P">+0 P</div>
+ <p class="cen b" style="font-size:17px;margin:4px 0 14px">${it.keys.length>1?it.keys.map(m=>t(AVT[m])).join('<br>'):t(AVT[k])}</p><div class="two" style="margin-bottom:12px"><div class="card cen" style="margin:0"><div class="b mono" style="font-size:20px">#${it.rank0} → #${it.rank1}</div><div class="m">${t('rankInTrip')}</div></div><div class="card cen" style="margin:0"><div class="b mono" style="font-size:20px">${it.s1}/5</div><div class="m">${t('stampBook')}</div></div></div>
+ <div class="card gs"><div class="crow"><b class="grow" style="font-size:13.5px">${t('groupGoal')}</b><b class="g mono" style="font-size:13px">${it.g0}% → ${it.g1}%</b></div><div class="bar" style="background:#C6E4D0"><i data-w="${it.g1}"></i></div><p class="g" style="font-size:12.5px;margin-top:6px;font-weight:600">${rest?`${t('moreToGoal')} ${rest}% ${t('moreToGoal2')}`:t('goalReached')}</p></div>`,`${B(t('seeRank'),'go','data-to="T7"')}${B(t('backTrip'),'go','data-to="T3"','out')}`)};
+
+SC.T7=()=>{const b=board(),me=b.findIndex(x=>x.me)+1,top=b.slice(0,3);const order=[top[1],top[0],top[2]];const h=[96,128,76],bg=['#D7DCE6','#FAD96E','#E8BE99'],nn=[2,1,3];
+ const third=top[2].pts,diff=Math.max(0,third-(S.t.ready-S.t.sortReady))+1;
+ return P(`<h1 style="margin:8px 0 2px">${t('lbTitle')}</h1><p class="sub">${t('lbSub')}</p><div class="pod">${order.map((x,i)=>`<div class="c"><div class="av">${esc(x.name[0])}</div><b style="font-size:13.5px">${esc(x.name)}</b><span class="fa mono" style="font-size:12px;margin-bottom:4px">${x.pts} P</span><div class="blk" style="height:${h[i]}px;background:${bg[i]};animation-delay:${i*.1}s">${nn[i]}</div></div>`).join('')}</div>
+ <div class="me"><b class="g" style="font-size:18px">#${me}</b><b class="grow">${t('you')} (${esc(S.t.showName?myName():t('hiddenName'))})</b><b class="mono">${S.t.ready-S.t.sortReady} P</b></div><p class="g b" style="font-size:12.5px;margin:0 0 12px">${me<=3?t('inTop3'):`${t('moreTop3')} ${diff} ${t('moreTop3b')}`}</p><div class="card os" style="font-size:12.5px;color:var(--oink);font-weight:600">${t('top3Prize')}</div>
+ <div class="crow" data-a="tgName" style="min-height:48px;cursor:pointer"><span class="grow">${t('showName')}</span><button class="tg ${S.t.showName?'on':''}" aria-label="toggle" tabindex="-1"></button></div>`,'',tnav('T7'))};
+
+const REW=[{id:1,t:'r1t',s:'r1s',c:60},{id:2,t:'r2t',s:'r2s',c:80},{id:3,t:'r3t',s:'r3s',c:150}];
+SC.T8=()=>{const r=S.t.ready;
+ return P(`<h1 style="margin:8px 0 12px">${t('rwTitle')}</h1><div class="two" style="margin-bottom:6px"><div class="card os" style="margin:0"><div class="o b mono" style="font-size:26px">${r} P</div><div class="m">${t('usable')}</div></div><div class="card" style="margin:0"><div class="mu b mono" style="font-size:26px">${S.t.pending} P</div><div class="m">${t('pendingNoUse')}</div></div></div>
+ <div class="sec"><b style="font-size:14.5px">${t('redeemNow')}</b><span></span></div>${REW.map(x=>`<div class="rw"><span class="sq">${t('shopQr')}</span><div class="grow"><div class="t" style="font-weight:600;font-size:14px;line-height:1.35">${t(x.t)}</div><div class="m" style="font-size:12px;color:var(--muted)">${t(x.s)} · ${x.c} P</div></div>${r>=x.c?`<button class="pill" data-a="redeem" data-id="${x.id}" style="border:0;height:32px;padding:0 16px">${t('redeem')}</button>`:`<span class="mu" style="font-size:12.5px;white-space:nowrap">${t('moreP')} ${x.c-r} P</span>`}</div>`).join('')}
+ <div class="sec"><b style="font-size:14.5px">${t('myCoupons')}</b><span></span></div>${S.t.coupons.length?S.t.coupons.map(c=>{const rw=REW.find(x=>x.id===c.r);return`<div class="card ol" data-a="cpOpen" data-n="${c.n}" style="${c.used?'opacity:.55;border-color:var(--ph)':''}"><div class="crow"><div class="qrbox">${qrSvg('CP'+c.n,21)}</div><div class="grow"><div class="b" style="font-size:14px;line-height:1.35">${t(rw.t)} · ${t(rw.s)}</div><div class="m" style="font-size:12px">${c.used?t('used')+' ✓':t('couponHint')}</div></div></div></div>`}).join(''):`<p class="fnote" style="padding:14px 0">${t('noCoupon')}</p>`}`,'',tnav('T8'))};
+
+SC.T9=()=>{const a=S.t.avoided;const det=[['bottle','u_bottle'],['box','u_box'],['bag','u_bag'],['straw','u_straw']].filter(([k])=>a[k]).map(([k,l])=>`${t(l)} ${a[k]}`).join(' · ');
+ return P(`<h1 style="margin:8px 0 2px">${t('tripDone')}</h1><p class="sub">${esc(tname())} · ${fd(S.trip.date)}</p><div class="card gs cen" style="padding:18px"><div class="g" style="font-size:13.5px">${t('youAvoidedL')}</div><div class="g b mono" style="font-size:44px;line-height:1.2" data-count="${avoidedN()}" data-suf=" ${t('pcs')}">0</div><div class="m">${det}</div></div>
+ <div class="stat3"><div class="card cen"><div class="n mono">#${rank()}</div><div class="l">${t('rankL')}</div></div><div class="card cen"><div class="n mono">${finalPct()}%</div><div class="l">${t('groupDid')}</div></div><div class="card cen"><div class="n mono">${S.t.stamps}/5</div><div class="l">${t('stampsL')}</div></div></div>
+ <div class="card os">${S.t.signed?`<b class="g">${t('signedUp')}</b>`:`<b class="o" style="font-size:15px">${t('keepP')} ${S.t.ready} ${t('keepP2')}</b><p class="m" style="margin:4px 0 10px;color:var(--muted)">${t('signupTxt')}</p><div class="chips" style="gap:8px;flex-wrap:nowrap">${['Google','LINE','email'].map(w=>`<button class="btn out" data-a="signup" data-w="${w}" style="min-height:42px;font-size:13px;border-width:1.5px;flex:1;padding:0 4px">${w==='email'?t('emailShort'):w}</button>`).join('')}</div>`}</div>`,`${B(t('share'),'shareRes')}${B(t('noThanks'),'thanks','','out')}`)};
+
+/* ----- AI camera ----- */
+SC.A1=()=>`<div class="body" id="bd" style="background:#141716;color:#fff;padding-top:0"><div class="crow" style="height:44px"><button class="bk" data-a="go" data-to="T5" style="color:#fff;font-size:24px">✕</button><b class="grow cen" style="font-size:15px">${t('aiTitle')}</b><span class="pill" style="background:#6C4FD6;color:#fff;padding:2px 10px">AI</span></div>
+<div class="cam"><div class="camtop" id="camtop">${t('aiAim')}</div><div class="scan-ln" id="sl" style="position:absolute;left:0;right:0;height:2px;background:#6BE09A;box-shadow:0 0 14px #6BE09A;animation:sc2 2.4s ease-in-out infinite"></div>
+<div style="position:absolute;left:12%;top:36%;width:16%;height:40%;background:#8FB1C2;border-radius:14px"></div><div style="position:absolute;left:58%;top:26%;width:30%;height:18%;background:#D9778A;border-radius:6px;transform:rotate(14deg)"></div><div style="position:absolute;left:36%;top:68%;width:28%;height:14%;background:#C4A06A;border-radius:50%"></div>
+<div class="det y" id="d1" style="left:8%;top:32%;width:24%;height:48%;animation-delay:.9s"><b>${t('aiPet')}</b></div><div class="det gn" id="d2" style="left:30%;top:63%;width:40%;height:24%;animation-delay:1.5s"><b>${t('aiFood')}</b></div><div class="det bl" id="d3" style="left:52%;top:21%;width:40%;height:28%;animation-delay:2.1s"><b>${t('aiSnack')}</b></div></div>
+<p class="cen" style="font-size:13px;color:#C5CAC7">${t('aiAim')}</p><p class="cen" style="font-size:11.5px;color:#868C88;margin-top:-4px">${t('aiSim')}</p><button class="shut" data-a="shutter" aria-label="shutter"></button></div><style>@keyframes sc2{0%,100%{top:8%}50%{top:92%}}</style>`;
+function aiMount(){const top=$('#camtop');[[900,1],[1500,2],[2100,3]].forEach(([ms,n])=>setTimeout(()=>{if(S.cur.tourist==='A1'&&$('#camtop'))$('#camtop').textContent=n<3?`${n}/3 …`:t('aiFound')},ms))}
+
+SC.A2=()=>{const fix=U.fix??'b';const binName={y:'binY',g:'binG',b:'binB',r:'binR'};const confirmed=U.aiOk!==false;
+ return P(`${hrow(t('aiResult'),'A1')}<div style="background:#363B38;border-radius:16px;height:150px;position:relative;overflow:hidden;margin-bottom:12px"><div style="position:absolute;left:10%;top:14%;width:14%;height:70%;border:3px solid #F5C518;border-radius:8px"></div><div style="position:absolute;left:34%;top:60%;width:34%;height:30%;border:3px solid #4CC47A;border-radius:8px"></div><div style="position:absolute;left:58%;top:10%;width:34%;height:34%;border:3px solid #3E78F2;border-radius:8px"></div></div><b style="font-size:17px">${t('aiDrop')}</b><div style="height:10px"></div>
+ <div class="card crow" style="gap:12px"><span style="width:28px;height:28px;border-radius:8px;border:2px solid #C79A00;background:#FFEBA3"></span><div class="grow"><div class="t">${t('aiPetN')}</div><div class="m">${t('binY')}</div></div><b class="mu">94%</b></div>
+ <div class="card crow" style="gap:12px"><span style="width:28px;height:28px;border-radius:8px;border:2px solid var(--green);background:var(--gsoft)"></span><div class="grow"><div class="t">${t('aiFoodN')}</div><div class="m">${t('binG')}</div></div><b class="mu">88%</b></div>
+ <div class="card os"><div class="crow" style="gap:12px"><span style="width:28px;height:28px;border-radius:8px;border:2px solid #3E78F2;background:#E3ECFF"></span><div class="grow"><div class="t o">${t('aiSnackN')}</div><div class="m">${t(binName[fix])}</div></div></div><div class="chips" style="margin-top:8px"><button class="pill ${confirmed?'':'gr'}" style="border:0;height:32px" data-a="aiKeep">${t('aiRight')}</button><button class="pill gr" style="border:0;height:32px" data-a="aiFix">${t('aiFix')}</button></div></div><p class="g" style="font-size:12.5px;font-weight:600">💡 ${t('aiTip')}</p>`,`${B(t('aiSend'),'aiSubmit',S.t.sortUsed>=2?'disabled':'')}${B(t('aiAgain'),'go','data-to="A1"','out')}`)};
+
+/* ================= SHOP ================= */
+SC.S1=()=>{const sh=SHOPS[S.shop];const cp=S.t.coupons.find(c=>!c.used&&REW.find(x=>x.id===c.r).s===sh.r.replace('r','r')+'s');
+ const mine=S.t.coupons.filter(c=>REW.find(x=>x.id===c.r).s===sh.r+'s'||REW.find(x=>x.id===c.r).s===`r${S.shop+1}s`);const c=U.scanned&&mine.find(x=>x.n===U.scanned);const rw=c&&REW.find(x=>x.id===c.r);
+ return P(`<div class="chips" style="margin:4px 0 10px">${SHOPS.map((x,i)=>`<button class="chip ${i==S.shop?'on':''}" data-a="shopChip" data-i="${i}">${t(x.n)}</button>`).join('')}</div><h1 style="margin:0">${t(sh.n)}</h1><p class="sub">${t('scanCust')}</p><div class="scan" data-a="shopScan"><div class="fr"></div><div class="ln"></div><span style="position:absolute;bottom:10px;font-size:12px;color:#B8BFBB">${t('tapScan')}</span></div>
+ ${c?`<div class="card gs"><div class="crow"><b class="grow" style="font-size:18px">${t(rw.t)}</b><span class="g" style="font-size:13px;font-weight:600">${c.used?t('usedDone'):t('valid')}</span></div><p class="m" style="margin:8px 0 2px">${t('customer')} ${esc(myName())} · ${t('trip')}${esc(tname())}</p><p class="b" style="font-size:12.5px">${t('coPays')} ${sh.pay} ${t('baht')} ${t('monthly')}</p></div>`:`<div class="card cen fa" style="padding:22px">${t('noCp')}</div>`}`,c?(c.used?B(t('scanAgain'),'shopAgain'):B(t('confirmUse'),'shopConfirm')):'')};
+
+/* ================= DASHBOARD (mobile) ================= */
+const dhead=()=>`<div class="crow" style="margin:2px 0 10px"><div>${''}<div class="fa" style="font-size:12px">${t('plat')}</div><h1 style="font-size:20px;margin:0">${[t('dRes'),t('dBeh'),t('dIns')][S.dtab]} · ${t('dMonth')}</h1></div></div><div class="dtabs">${[t('dTab1'),t('dTab2'),t('dTab3')].map((x,i)=>`<button data-a="dtab" data-i="${i}" aria-pressed="${S.dtab==i}">${x}</button>`).join('')}</div>`;
+const hbar=(label,v,lo)=>`<div class="hb ${lo?'lo':''}"><span>${label}</span><div class="bar"><i data-w="${v}"></i></div><em class="mono">${v}%</em></div>`;
+const hbarN=(label,v,max)=>`<div class="hb"><span>${label}</span><div class="bar"><i data-w="${Math.round(v/max*100)}"></i></div><em class="mono">${v}</em></div>`;
+function dashLive(){return(S.closedLive?`<div class="card gs" style="font-size:13px"><b class="g">${t('liveTrip')}:</b> ${esc(S.closedLive.name)} · ${S.closedLive.pct}% · ${S.closedLive.avoided} ${t('pcs')} — ${t('liveSent')}</div>`:'')+(S.used?`<div class="card os" style="font-size:13px"><b class="o">${t('redeemedNow')}:</b> ${S.used}</div>`:'')}
+SC.D1=()=>{const sp=[['sp_a',92],['sp_b',81],['sp_c',78],['sp_d',88],['sp_e',30]];
+ return P(`${dhead()}${dashLive()}<div class="kpis"><div class="card"><div class="n mono">4.2</div><div class="l">${t('k1l')}</div><div class="s">${t('k1s')}</div></div><div class="card"><div class="n mono">240</div><div class="l">${t('k2l')}</div><div class="s">${t('k2s')}</div></div><div class="card"><div class="n mono">84%</div><div class="l">${t('k3l')}</div><div class="s">${t('k3s')}</div></div><div class="card"><div class="n mono">96%</div><div class="l">${t('k4l')}</div><div class="s">${t('k4s')}</div></div></div>
+ <div class="dbox"><h3>${t('spotTitle')}</h3>${sp.map(([k,v])=>hbar(t(k),v,v<50)).join('')}<div class="card os" style="margin:10px 0 0;font-size:12.5px;line-height:1.5">${t('insD1')}</div></div>
+ <div class="dbox"><h3>${t('typeTitle')}</h3>${[['ty_a',90],['ty_b',55],['ty_c',70],['ty_d',40]].map(([k,v])=>hbarN(t(k),v,100)).join('')}<p class="fnote" style="margin-top:8px;text-align:left">${t('sortOk')}</p></div>`)};
+SC.D2=()=>{const f=[['fn1',120],['fn2',112],['fn3',104],['fn4',95],['fn5',71],['fn6',28]];const nat=[['nn_TH',82],['nn_CN',71],['nn_JP',93],['nn_EU',88],['nn_US',79]];
+ return P(`${dhead()}<div class="dbox"><h3>${t('funnel')}</h3>${f.map(([k,v])=>hbarN(t(k),v,120)).join('')}</div><div class="dbox"><h3>${t('accTitle')}</h3>${[['ac1',92],['ac2',81],['ac3',74],['ac4',45],['ac5',66]].map(([k,v])=>hbar(t(k),v,v<50)).join('')}</div><div class="dbox"><h3>${t('natTitle')}</h3>${nat.map(([k,v])=>hbar(t(k),v)).join('')}</div>
+ <div class="dbox"><h3>${t('sigTitle')}</h3>${[['sg1','38%'],['sg2','6%'],['sg3',t('sg3v')],['sg4','+11%'],['sg5','9%']].map(([k,v])=>`<div class="crow" style="min-height:34px;font-size:13px;border-bottom:1px solid var(--line)"><span class="grow">${t(k)}</span><b class="mono">${v}</b></div>`).join('')}</div>`)};
+const HM=[['n_KR',64,[93,95,90,92,88,96],41],['n_JP',52,[90,92,85,88,94,91],33],['nn_EU',87,[85,90,80,84,86,82],18],['n_TH',140,[80,84,78,82,70,85],15],['n_CN',96,[72,75,70,74,60,78],9],['n_VN',45,[58,70,52,55,22,81],4]];
+const hmc=v=>v>=90?'background:#2E7D4F;color:#fff':v>=80?'background:#5FA67C;color:#fff':v>=70?'background:#A8D3B9':v>=55?'background:#E0F2E6':'background:#F28C29;color:#fff';
+SC.D3=()=>P(`${dhead()}<div class="card bs" style="font-size:12.5px;line-height:1.5">${t('d3note')}</div><div class="dbox"><h3>${t('hmTitle')}</h3><div class="scrollx"><table class="hmap"><tr><th style="text-align:left">${t('hmNat')}</th><th>n</th><th>${t('hmAll')}</th><th>${t('hmW')}</th><th>${t('hmF')}</th><th>${t('hmB')}</th><th>${t('hmS')}</th><th>${t('hmSo')}</th><th>${t('hmT')}</th></tr>${HM.map(([n,c,v,t3])=>`<tr><td class="nat">${t(n)}</td><td class="n">${c}</td>${v.map(x=>`<td style="${hmc(x)}">${x}%</td>`).join('')}<td class="n" style="color:var(--ink);font-weight:700">${t3}%</td></tr>`).join('')}</table></div><p class="fnote" style="text-align:left;margin-top:8px">${t('hmNote')}</p></div>
+ <div class="sec"><b>${t('insTitle')}</b><span></span></div><div class="ins" style="background:var(--gsoft)"><b class="g">${t('i1t')}</b>${t('i1d')}</div><div class="ins" style="background:var(--osoft)"><b class="o">${t('i2t')}</b>${t('i2d')}</div><div class="ins" style="background:var(--blue)"><b style="color:var(--bink)">${t('i3t')}</b>${t('i3d')}</div>`);
+function dnav(){return`<div class="nav n3">${[['D1',t('dTab1')],['D2',t('dTab2')],['D3',t('dTab3')]].map(([to,l])=>`<button data-a="go" data-to="${to}" ${S.cur.company==to?'aria-current="page"':''}>${l}</button>`).join('')}</div>`}
+/* dashboards: tabs + nav are the same thing; hide tabs row to avoid duplication */
+SC.T3c=()=>SC.T3b();
+
+/* ================= ACTIONS ================= */
+const ACT={
+ lang(el){L=+el.dataset.i;utilbar();const f=()=>{render();const sh=$('.sheetwrap');if(sh){const id=sh.dataset.id;if(id==='sched'||id==='rej'||id==='slot'||id==='pdpa'||id==='lost'||id==='cp'||id==='demo'){/* re-open demo only */}}if(sheetOpen('demo'))openDemo()};fade(f,90)},
+ go(el){go(el.dataset.to)},
+ toast(el){toast(t(el.dataset.k))},
+ forgot(){toast(t('forgotMsg'))},
+ newTrip(){S.trip.created=false;S.trip.started=false;S.trip.closed=false;S.t=init2().t;S.q=init2().q;S.draft=null;S.tt=init2().tt;S.eq=init2().eq;S.g=init2().g;S.updated=false;go('G3')},
+ gMission(el){const k=el.dataset.k;S.trip.on[k]=S.trip.on[k]?0:1;render()},
+ addSlot(el){const m=el.dataset.mode,a=m==='g6b'?S.draft:S.tt;const last=a[a.length-1];const nid=Math.max(...a.map(s=>s.id))+1;let tm='16:30';if(last){const[h,mi]=last.time.split(':').map(Number);tm=String(Math.min(23,h+1)).padStart(2,'0')+':'+String(mi).padStart(2,'0')}a.push({id:nid,k:'x',time:tm,m:[],done:0,cx:0});render();setTimeout(()=>{const b=$('#bd');b.scrollTo({top:b.scrollHeight,behavior:'smooth'})},50)},
+ slotMenu(el){openSlot(+el.dataset.id,el.dataset.mode)},
+ slotUp(){moveSlot(-1)},slotDown(){moveSlot(1)},
+ slotDel(){const a=slotArr();const i=a.findIndex(s=>s.id===U.slot);if(i>-1)a.splice(i,1);closeSheet();render()},
+ slotCx(){const s=slotArr().find(s=>s.id===U.slot);s.cx=1;closeSheet();render()},
+ slotRestore(el){const id=el?+el.dataset.id:U.slot;const s=S.draft.find(s=>s.id===id);s.cx=0;closeSheet();render()},
+ createRoom(){S.trip.created=true;S.tt.forEach(s=>{s.orig=s.time});go('G5')},
+ scanSim(){go('T0')},
+ startTrip(){S.trip.started=true;go('G6')},
+ eqToggle(el){S.eq[el.dataset.k].on=S.eq[el.dataset.k].on?0:1;render()},
+ gcheck(el){S.g[el.dataset.k]=S.g[el.dataset.k]?0:1;render()},
+ lend(el){const e=S.eq[el.dataset.k];if(e.out<e.kit)e.out++;render()},
+ retn(el){const e=S.eq[el.dataset.k];if(e.ret<e.out-e.lost)e.ret++;render()},
+ adv(){const i=nowIdx();if(i>-1)S.tt[i].done=1;render()},
+ sendTT(){const pub=Object.fromEntries(S.tt.map(s=>[s.id,s]));const diff=[];S.draft.forEach(d=>{const o=pub[d.id];if(!o)return;if(d.cx&&!o.cx)diff.push({s:d,cx:1});else if(!d.cx&&o.cx)diff.push({s:d,rest:1});else if(d.time!==o.time&&!d.cx)diff.push({s:d,from:o.time,to:d.time})});
+  S.draft.forEach(d=>{const o=pub[d.id];d.moved=(o&&o.time!==d.time&&!d.cx)?o.time:null});S.tt=S.draft;S.draft=null;S.updated=true;
+  const msg=S.msg??t('rainMsg');if(diff.length||msg)S.t.tq.push({type:'sched',diff,msg});utilbar();go('G6');toast(t('sentTT'),{label:t('toGuide').replace(/.*/,'→ '+t('roleTourist')),role:'tourist'})},
+ cancelTT(){S.draft=null;go('G6')},
+ qf(el){S.qfilter=el.dataset.k;render()},
+ tileTap(el){const i=S.q.find(x=>x.id===el.dataset.id);if(i.st==='rj'){i.st='ok';i.reason=null;render();return}U.rejId=i.id;sheet(`<div class="b" style="font-size:17px;margin-bottom:10px">${t('why')}</div>${['rv1','rv2','rv3'].map(r=>`<button class="opt" data-a="pickRej" data-r="${r}"><div class="t">${t(r)}</div></button>`).join('')}${B(t('rv4'),'closeSheet','','out')}`,'rej')},
+ pickRej(el){const i=S.q.find(x=>x.id===U.rejId);i.st='rj';i.reason=el.dataset.r;closeSheet(true);render()},
+ confirmReview(){confirmReview()},
+ closeSheet(){closeSheet()},
+ lostMenu(){const o=['cup','bag'].filter(k=>S.eq[k].out-S.eq[k].ret>S.eq[k].lost);sheet(`<div class="b" style="font-size:17px;margin-bottom:10px">${t('whichLost')}</div>${o.length?o.map(k=>`<button class="opt" data-a="lostPick" data-k="${k}"><div class="t">${t(k==='cup'?'cup':'bagE')}</div><div class="m">${t('borrow')} ${S.eq[k].out} · ${t('ret')} ${S.eq[k].ret} · ${t('lost')} ${S.eq[k].lost}</div></button>`).join(''):`<p class="m" style="margin-bottom:12px">${t('lostNone')}</p>`}${B(t('closeX'),'closeSheet','','out')}`,'lost')},
+ lostPick(el){S.eq[el.dataset.k].lost++;closeSheet(true);render()},
+ closeTrip(){S.trip.closed=true;S.trip.started=false;const pct=finalPct();S.trips.unshift({id:'n',n:'trip1',d:[2026,12,2],p:S.trip.people,pct});S.closedLive={name:tname(),pct,avoided:avoidedN()};S.t.tq.push({type:'closed'});S.cur.tourist=S.cur.tourist;utilbar();go('G2');toast(t('tripClosed'),{label:'→ '+t('roleTourist'),role:'tourist'})},
+ logout(){go('G1')},
+ loginAs(el){S.t.member=true;S.t.joined=true;S.t.name=null;toast(t('loggedIn'));go('T2')},
+ pdpaTog(){S.t.pdpa=!S.t.pdpa;render()},
+ pdpaRead(){sheet(`<div class="b" style="font-size:17px;margin-bottom:8px">PDPA</div><p style="font-size:13.5px;line-height:1.6;margin-bottom:16px">${t('pdpaFull')}</p>${B(t('gotIt'),'closeSheet')}`,'pdpa')},
+ joinTrip(){S.t.joined=true;go('T2')},
+ pickM(el){const k=el.dataset.k;S.t.picked[k]=S.t.picked[k]?0:1;render()},
+ borrow(){S.t.borrowed=!S.t.borrowed;S.eq.cup.out+=S.t.borrowed?1:-1;render()},
+ openMission(el){openMission(el.dataset.k)},
+ method(el){U.method=+el.dataset.i;render()},
+ samplePhoto(){U.photo='sample';render()},
+ submitM(){submit(U.k,{method:U.method,photo:U.photo})},
+ binPick(el){U.bin=el.dataset.b;render()},
+ retakeRej(el){closeSheet(true);openMission(el.dataset.k)},
+ seeNew(){closeSheet(true);go('T3b')},
+ tgName(){S.t.showName=!S.t.showName;render()},
+ redeem(el){const rw=REW.find(x=>x.id==+el.dataset.id);if(S.t.ready<rw.c)return;S.t.ready-=rw.c;S.t.coupons.unshift({n:Date.now()%100000,r:rw.id,used:false});render();toast(t('redeemed'),{label:t('toShop'),role:'shop',to:'S1'})},
+ cpOpen(el){const c=S.t.coupons.find(x=>x.n==el.dataset.n);const rw=REW.find(x=>x.id===c.r);sheet(`<div class="b" style="font-size:17px;text-align:center">${t('cpTitle')}</div><div class="qr" style="width:200px;height:200px;background:#fff;border:1px solid var(--line)">${qrSvg('CP'+c.n,25)}</div><p class="cen b" style="font-size:15px">${t(rw.t)}</p><p class="fnote" style="margin:4px 0 14px">${t(rw.s)} · ${t('couponHint')}</p>${B(t('showShop'),'cpShop','data-n="'+c.n+'"')}<div style="height:10px"></div>${B(t('closeX'),'closeSheet','','out')}`,'cp')},
+ cpShop(el){const c=S.t.coupons.find(x=>x.n==el.dataset.n);S.shop=c.r-1;U.scanned=null;closeSheet(true);S.role='shop';go('S1')},
+ signup(){S.t.signed=true;toast(t('signedUp'));render()},
+ shareRes(){toast(t('shared'))},
+ thanks(){toast(t('thanks'))},
+ shutter(){const p=$('#phone');const f=document.createElement('div');f.className='flash';p.appendChild(f);setTimeout(()=>{f.remove()},500);setTimeout(()=>{U.fix='b';U.aiOk=true;go('A2')},260)},
+ aiKeep(){U.aiOk=true;render()},
+ aiFix(){const o=['y','g','b','r'];U.fix=o[(o.indexOf(U.fix||'b')+1)%4];U.aiOk=false;render()},
+ aiSubmit(){submit('sort',{ai:true,method:0,photo:'sample'})},
+ shopChip(el){S.shop=+el.dataset.i;U.scanned=null;render()},
+ shopScan(){const sh=S.shop+1;const c=S.t.coupons.find(x=>!x.used&&x.r===sh)||null;if(!c){U.scanned=null;toast(t('noCp'));render();return}U.scanned=c.n;render()},
+ shopConfirm(){const c=S.t.coupons.find(x=>x.n===U.scanned);c.used=true;S.used++;toast(t('usedDone'));render()},
+ shopAgain(){U.scanned=null;render()},
+ dtab(el){S.dtab=+el.dataset.i;S.cur.company=['D1','D2','D3'][S.dtab];fade(()=>render({keep:false}),110)},
+ demo(){openDemo()},
+ role(el){closeSheet(true);setRole(el.dataset.r)},
+ jump(el){closeSheet(true);const to=el.dataset.to;if(to==='T3c'){S.t.tq.push({type:'sched',diff:[{s:S.tt[2],from:'12:00',to:'11:30'},{s:S.tt[1],cx:1}],msg:t('rainMsg')});S.role='tourist';S.cur.tourist='T3';S.t.joined=true;fade(()=>{render({keep:false});checkTQ()});return}
+  if(to==='T6'){params={it:{pts:30,keys:['food'],rank0:6,rank1:4,s0:2,s1:3,g0:62,g1:71}}}if(to==='T4')U={k:'food'};if(to==='T5')U={k:'sort'};if(to==='G6b')S.draft=null;if(to==='S1'){U.scanned=null}if(['T3','T3b','T4','T5','T6','T7','T8','T9','A1','A2'].includes(to))S.t.joined=true;go(to)},
+ reset(){closeSheet(true);init();L=L;fade(()=>{render({keep:false});utilbar()})},
+ toastAct(){const d=$('.toast');const a=d&&d._act;d?.remove();if(!a)return;S.role=a.role;go(a.to||S.cur[a.role]);setTimeout(checkTQ,320)}
+};
+function init2(){const keep=S;init();const n=S;S=keep;return n}
+function slotArr(){return U.slotMode==='g6b'?S.draft:S.tt}
+function openSlot(id,mode){U.slot=id;U.slotMode=mode;const a=slotArr(),s=a.find(x=>x.id===id);const g4=mode==='g4';
+ sheet(`<div class="b" style="font-size:17px">${esc(slotL(s))}</div><div class="lbl">${t('sTime')}</div><input class="in" type="time" data-ch="slotTime" value="${s.time}" ${s.done&&!g4?'disabled':''}><div style="height:12px"></div><div class="two"><button class="btn out sm" data-a="slotUp" style="width:100%">${t('sUp')}</button><button class="btn out sm" data-a="slotDown" style="width:100%">${t('sDown')}</button></div><div style="height:12px"></div>${g4?`<button class="btn out" data-a="slotDel" style="border-color:var(--red);color:var(--red)">${t('sDel')}</button>`:s.cx?B(t('sRestore'),'slotRestore'):`<button class="btn out" data-a="slotCx" style="border-color:var(--orange);color:var(--oink)">${t('sCancel')}</button>`}<div style="height:10px"></div>${B(t('done'),'closeSheet')}`,'slot')}
+function moveSlot(d){const a=slotArr(),i=a.findIndex(s=>s.id===U.slot),j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];render()}
+function confirmReview(){const mine=S.q.filter(i=>i.mine);const rank0=rank(),g0=S.t.group,s0=S.t.stamps;let keys=[],pts=0;const rejs=[];
+ mine.forEach(i=>{const sub=S.t.subs[i.m];if(!sub)return;if(i.st==='ok'){sub.st='ok';S.t.pending-=sub.pts;S.t.ready+=sub.pts;if(i.m==='sort'){S.t.sortReady+=sub.pts;S.t.group=Math.min(100,S.t.group+2)}else{S.t.stamps=Math.min(5,S.t.stamps+1);S.t.group=Math.min(100,S.t.group+9)}if(AV[i.m])S.t.avoided[AV[i.m]]++;keys.push(i.m);pts+=sub.pts}else{S.t.pending-=sub.pts;if(i.m==='sort')S.t.sortUsed=Math.max(0,S.t.sortUsed-1);delete S.t.subs[i.m];rejs.push({type:'rej',key:i.m,reason:i.reason||'rv1'})}});
+ if(keys.length)S.t.tq.push({type:'ok',keys,pts,rank0,rank1:rank(),s0,s1:S.t.stamps,g0,g1:S.t.group});rejs.forEach(r=>S.t.tq.push(r));
+ S.q=[];S.g.review=1;const any=mine.length>0;utilbar();render();
+ toast(t('notified'),any?{label:t('toGuide').replace(/.*/,'→ '+t('roleTourist')),role:'tourist'}:null)}
+function submit(k,o){const pts=MP[k];S.t.subs[k]={st:'pending',pts,...o};S.t.pending+=pts;if(k==='sort')S.t.sortUsed++;S.q.push({id:'me'+k+Date.now(),who:'me',mine:true,m:k,st:'ok',photo:o.photo});utilbar();U={};S.cur.tourist='T3';fade(()=>{render({keep:false})});toast(t('sentGuide'),{label:t('toGuide'),role:'guide',to:'G7'})}
+
+/* demo sheet */
+function openDemo(){const chip=(id)=>`<button class="chip" data-a="jump" data-to="${id}" style="font-size:12px;height:32px;padding:0 11px">${id}${NAMES[id]&&L==0?' · '+NAMES[id]:''}</button>`;
+ const roles=[['guide','roleGuide',S.q.length],['tourist','roleTourist',S.t.tq.length],['shop','roleShop',0],['company','roleCompany',0]];
+ sheet(`<div class="crow" style="margin-bottom:6px"><b class="grow" style="font-size:18px">${t('demoTitle')}</b><button class="bk" data-a="closeSheet" style="margin:0">×</button></div><p class="fnote" style="text-align:left;margin-bottom:12px">${t('demoSim')}</p><div class="chips" style="margin-bottom:14px">${roles.map(([r,k,n])=>`<button class="chip ${S.role===r?'on':''}" data-a="role" data-r="${r}">${t(k)}${n?` <span style="color:var(--orange)">●</span>`:''}</button>`).join('')}</div>
+ <div class="lbl" style="margin-top:0">${t('jump')}</div><div class="fa" style="font-size:12px;margin:6px 0">${t('laneGuide')}</div><div class="chips">${GN.map(chip).join('')}</div><div class="fa" style="font-size:12px;margin:10px 0 6px">${t('laneTourist')}</div><div class="chips">${TN.map(chip).join('')}</div><div class="fa" style="font-size:12px;margin:10px 0 6px">${t('laneAI')}</div><div class="chips">${AN.map(chip).join('')}</div><div class="fa" style="font-size:12px;margin:10px 0 6px">${t('laneShop')}</div><div class="chips">${SN.map(chip).join('')}</div><div style="height:16px"></div>${B(t('reset'),'reset','','out')}`,'demo')}
+
+/* ================= events ================= */
+document.addEventListener('click',e=>{if(e.target.closest('[data-ch]')&&!e.target.closest('[data-a]'))return;const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const a=ACT[el.dataset.a];if(!a)return;if(el.dataset.hold&&el._held){el._held=false;return}
+ if(['go','dtab','jump','role','newTrip','login','scanSim','startTrip','createRoom','closeTrip'].includes(el.dataset.a)){/* fade handled inside */}a(el)});
+document.addEventListener('input',e=>{const el=e.target.closest('[data-in]');if(!el)return;const k=el.dataset.in,v=el.value;if(k==='tripName')S.trip.name=v;else if(k==='people')S.trip.people=Math.max(1,Math.min(60,+v||1));else if(k==='msg')S.msg=v;else if(k==='nick')S.t.name=v.trim()||null});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-ch]');if(!el)return;const k=el.dataset.ch;
+ if(k==='date'&&el.value){S.trip.date=el.value;render()}
+ else if(k==='nat'){S.t.nat=el.value}
+ else if(k==='photo'){const f=el.files&&el.files[0];if(f){U.photo=URL.createObjectURL(f);render()}}
+ else if(k==='slotTime'){const s=slotArr().find(x=>x.id===U.slot);if(s&&el.value){s.time=el.value;render()}}});
+/* press / hold feedback + ripple + hold-to-repeat */
+let pressEl=null,holdT=null,holdI=null;
+function endPress(){if(pressEl){pressEl.classList.remove('pr');const r=pressEl._rip;if(r){r.classList.add('end');setTimeout(()=>r.remove(),380)}pressEl._rip=null;pressEl=null}clearTimeout(holdT);clearInterval(holdI)}
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-a],label.tap');if(!el||el.disabled||el.classList.contains('dis'))return;endPress();pressEl=el;el.classList.add('pr');
+ if(!el.classList.contains('tg')&&!el.classList.contains('hd')){const r=el.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,s=document.createElement('span');s.className='ripple';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;el.appendChild(s);el._rip=s;requestAnimationFrame(()=>requestAnimationFrame(()=>s.classList.add('go')))}
+ if(el.dataset.hold){holdT=setTimeout(()=>{holdI=setInterval(()=>{el._held=true;ACT[el.dataset.a](el)},110)},420)}},{passive:true});
+['pointerup','pointercancel','pointerleave','dragstart'].forEach(ev=>document.addEventListener(ev,endPress,{passive:true}));
+document.addEventListener('scroll',endPress,{capture:true,passive:true});
+/* drag to reorder (G6b) */
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-drag]');if(!h)return;e.preventDefault();const rows=$$('#rows .srow');const i=+h.dataset.drag,row=rows[i],y0=e.clientY;const hgt=row.offsetHeight+10;row.classList.add('dragging');let to=i;
+ const mv=ev=>{const dy=ev.clientY-y0;row.style.transform=`translateY(${dy}px)`;to=Math.max(0,Math.min(rows.length-1,i+Math.round(dy/hgt)));rows.forEach((r,j)=>{if(j===i)return;let s=0;if(i<to&&j>i&&j<=to)s=-hgt;if(i>to&&j<i&&j>=to)s=hgt;r.style.transform=s?`translateY(${s}px)`:''})};
+ const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(to!==i){const[x]=S.draft.splice(i,1);S.draft.splice(to,0,x)}render()};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+
+init();shell();render();
+
+</script>
+</body>
+</html>
